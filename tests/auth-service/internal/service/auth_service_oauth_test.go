@@ -213,6 +213,17 @@ func TestOAuthDestinationsRequireConfiguredFrontend(t *testing.T) {
 	configured, err := service.OAuthFrontendURL(frontend, frontend)
 	require.NoError(t, err)
 	require.Equal(t, frontend, configured.String())
+
+	const secondary = "https://secondary.example"
+	allowlist := frontend + ", " + secondary
+	configured, err = service.OAuthFrontendURL(allowlist, secondary, frontend)
+	require.NoError(t, err)
+	require.Equal(t, secondary, configured.String())
+	configured, err = service.OAuthFrontendURL(allowlist, "", "")
+	require.NoError(t, err)
+	require.Equal(t, frontend, configured.String())
+	_, err = service.OAuthFrontendURL(allowlist, secondary+"/other")
+	require.ErrorIs(t, err, service.ErrUnauthorizedOAuthRedirect)
 }
 
 func TestCallback(t *testing.T) {
