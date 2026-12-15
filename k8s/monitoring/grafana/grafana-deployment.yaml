@@ -95,6 +95,8 @@ spec:
         runAsUser: 472
       containers:
         - name: grafana
+          securityContext:
+            allowPrivilegeEscalation: false
           image: docker.arvancloud.ir/grafana/grafana:10.1.5
           imagePullPolicy: IfNotPresent
           ports:

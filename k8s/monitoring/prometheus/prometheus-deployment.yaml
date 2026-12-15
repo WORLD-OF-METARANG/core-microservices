@@ -315,6 +315,8 @@ spec:
       serviceAccountName: prometheus
       containers:
         - name: prometheus
+          securityContext:
+            allowPrivilegeEscalation: false
           image: registry.docker.ir/prom/prometheus:v2.47.0
           args:
             - '--config.file=/etc/prometheus/prometheus.yml'
