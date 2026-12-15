@@ -40,5 +40,6 @@ RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 WORKDIR /migrations
 
+USER 65534:65534
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["up"]
