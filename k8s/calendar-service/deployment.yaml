@@ -28,6 +28,8 @@ spec:
         - name: dockerhub-credentials
       containers:
       - name: calendar-service
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/abbasajorloo/calendar-service:latest
         imagePullPolicy: Always
         ports:
