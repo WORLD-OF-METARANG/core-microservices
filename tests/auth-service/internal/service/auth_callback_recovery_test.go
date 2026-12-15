@@ -107,12 +107,17 @@ func TestOAuthCallbackRecoveryAfterDisconnect(t *testing.T) {
 		return "/api/auth/callback?" + url.Values{"state": {state}, "code": {code}}.Encode()
 	}
 	const browserAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+	rejected, _ := request("/api/auth/redirect?"+url.Values{"redirect_to": {frontend + ".other.example"}}.Encode(), "application/json")
+	require.Equal(t, http.StatusForbidden, rejected.StatusCode)
+	require.Empty(t, rejected.Header.Get("Location"))
+
 	resp, body := request("/api/auth/redirect?"+url.Values{"redirect_to": {frontend}}.Encode(), "application/json")
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 	var login struct{ URL string }
 	require.NoError(t, json.Unmarshal([]byte(body), &login))
 	initialURL, err := url.Parse(login.URL)
 	require.NoError(t, err)
+	require.Equal(t, sso.URL+"/oauth/authorize", initialURL.Scheme+"://"+initialURL.Host+initialURL.Path)
 	initialState := initialURL.Query().Get("state")
 	require.NotEmpty(t, initialState)
 	interruptedPath := callbackPath(initialState, "interrupted-code")

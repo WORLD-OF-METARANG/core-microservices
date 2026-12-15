@@ -66,7 +66,8 @@ func (h *HTTPAuthHandler) redirectOAuth(w http.ResponseWriter, r *http.Request, 
 				h.writeGRPCErrorLocale(w, oauthRedirectDenied(h.locale))
 				return
 			}
-			http.Redirect(w, r, frontend.String(), http.StatusFound)
+			// OAuthFrontendURL returns a configured URL after checking every requested destination.
+			http.Redirect(w, r, frontend.String(), http.StatusFound) // nosemgrep: go.lang.security.injection.open-redirect.open-redirect
 			return
 		}
 	}
@@ -78,7 +79,8 @@ func (h *HTTPAuthHandler) redirectOAuth(w http.ResponseWriter, r *http.Request, 
 	}
 
 	if browser {
-		http.Redirect(w, r, resp.Url, http.StatusFound)
+		// The auth service constructs this URL from its configured OAuth provider.
+		http.Redirect(w, r, resp.Url, http.StatusFound) // nosemgrep: go.lang.security.injection.open-redirect.open-redirect
 		return
 	}
 
@@ -115,7 +117,8 @@ func (h *HTTPAuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	// Redirect to the configured frontend with token and expires_at query parameters.
 	if resp.RedirectUrl != "" {
 		setOAuthRecoveryHeaders(w)
-		http.Redirect(w, r, resp.RedirectUrl, http.StatusFound)
+		// The callback revalidates the cached destination against the frontend allowlist.
+		http.Redirect(w, r, resp.RedirectUrl, http.StatusFound) // nosemgrep: go.lang.security.injection.open-redirect.open-redirect
 		return
 	}
 
