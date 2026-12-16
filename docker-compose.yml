@@ -960,8 +960,7 @@ services:
     ports:
       - "127.0.0.1:8081:8080"
     volumes:
-      # rw so gen-openapi can write openapi.yaml on each start
-      - ./openapi:/workspace/openapi
+      - ./openapi:/workspace/openapi:ro
       # handler discovery (query/path params) for support-service routes
       - ./services/support-service/internal/handler:/workspace/services/support-service/internal/handler:ro
     networks:

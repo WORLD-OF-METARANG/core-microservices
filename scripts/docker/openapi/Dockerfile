@@ -23,5 +23,7 @@ COPY --link --from=builder /gen-openapi /usr/local/bin/gen-openapi
 COPY scripts/docker/openapi/entrypoint.sh /entrypoint.sh
 
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh /usr/local/bin/gen-openapi
+RUN install -d -o nginx -g nginx /usr/share/nginx/html/openapi
 
+USER nginx
 ENTRYPOINT ["/bin/sh", "/entrypoint.sh"]
