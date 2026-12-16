@@ -69,16 +69,18 @@ func TestOAuthCallbackRecoveryAfterDisconnect(t *testing.T) {
 		return &models.Settings{AutomaticLogout: 55}, nil
 	}
 	const frontend = "https://frontend.example"
+	const secondaryFrontend = "https://secondary.example/return"
+	const frontendAllowlist = frontend + ", " + secondaryFrontend
 	cache := repository.NewCacheRepository(redisClient)
 	auth := service.NewAuthService(users, newFakeTokenRepository(), cache,
-		nil, nil, nil, sso.URL, "test-client", "test-secret", "https://app.example", frontend)
+		nil, nil, nil, sso.URL, "test-client", "test-secret", "https://app.example", frontendAllowlist)
 	server := handler.NewAuthHandler(auth, nil, nil, "en")
 	clients := handler.NewLocalClients(server, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil)
 	authHTTP := handler.NewHTTPAuthHandler(clients, nil, "en")
 	callbackFinished := make(chan struct{}, 1)
 	mux := http.NewServeMux()
 	validator := recoveryTokenValidator{}
-	mux.Handle("/api/auth/redirect", authHTTP.OAuthRedirectHandler(middleware.GuestMiddleware(validator), middleware.OptionalAuthMiddleware(validator), frontend))
+	mux.Handle("/api/auth/redirect", authHTTP.OAuthRedirectHandler(middleware.GuestMiddleware(validator), middleware.OptionalAuthMiddleware(validator), frontendAllowlist))
 	mux.HandleFunc("/api/auth/callback", func(w http.ResponseWriter, r *http.Request) {
 		authHTTP.Callback(w, r)
 		if r.Context().Err() != nil {
@@ -202,6 +204,25 @@ func TestOAuthCallbackRecoveryAfterDisconnect(t *testing.T) {
 	require.NotEmpty(t, location.Query().Get("token"))
 	require.Equal(t, "no-referrer", finished.Header.Get("Referrer-Policy"))
 
+	for _, destination := range []url.Values{
+		{"redirect_to": {secondaryFrontend}, "back_url": {frontend}},
+		{"back_url": {secondaryFrontend}},
+	} {
+		start, _ := request(restartPath+"&"+destination.Encode(), browserAccept)
+		require.Equal(t, http.StatusFound, start.StatusCode)
+		provider, err := start.Location()
+		require.NoError(t, err)
+		require.Equal(t, sso.URL+"/oauth/authorize", provider.Scheme+"://"+provider.Host+provider.Path)
+		state := provider.Query().Get("state")
+		require.NotEmpty(t, state)
+		done, _ := request(callbackPath(state, "new-code"), browserAccept)
+		require.Equal(t, http.StatusFound, done.StatusCode)
+		returnURL, err := done.Location()
+		require.NoError(t, err)
+		require.Equal(t, secondaryFrontend, returnURL.Scheme+"://"+returnURL.Host+returnURL.Path)
+		require.NotEmpty(t, returnURL.Query().Get("token"))
+	}
+
 	for _, accept := range []string{browserAccept, "application/json"} {
 		signedInReq := httptest.NewRequest(http.MethodGet, restartPath, nil)
 		signedInReq.Header.Set("Accept", accept)
@@ -215,6 +236,16 @@ func TestOAuthCallbackRecoveryAfterDisconnect(t *testing.T) {
 			require.Equal(t, http.StatusForbidden, signedInResponse.Code)
 		}
 	}
+
+	signedInDenied := httptest.NewRequest(http.MethodGet, restartPath+"&"+url.Values{
+		"redirect_to": {"https://other.example"},
+	}.Encode(), nil)
+	signedInDenied.Header.Set("Accept", browserAccept)
+	signedInDenied.AddCookie(&http.Cookie{Name: "token", Value: "existing-session"})
+	signedInDeniedResponse := httptest.NewRecorder()
+	mux.ServeHTTP(signedInDeniedResponse, signedInDenied)
+	require.Equal(t, http.StatusForbidden, signedInDeniedResponse.Code)
+	require.Empty(t, signedInDeniedResponse.Header().Get("Location"))
 
 	const legacyState = "legacy-state"
 	require.NoError(t, cache.SetState(context.Background(), legacyState, time.Minute))
