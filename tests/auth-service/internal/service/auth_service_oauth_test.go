@@ -91,6 +91,15 @@ func TestRegister(t *testing.T) {
 }
 
 func TestRedirect(t *testing.T) {
+	t.Run("rejects invalid provider before storing state", func(t *testing.T) {
+		for _, provider := range []string{"//oauth.example", "https://oauth.example?next=other", "https://oauth.example#fragment"} {
+			svc := service.NewAuthService(nil, nil, nil, nil, nil, nil, provider, "client", "secret", "https://api.example", "https://frontend.example")
+			destination, state, err := svc.Redirect(context.Background(), "", "")
+			require.ErrorContains(t, err, "invalid OAuth provider URL")
+			require.Empty(t, destination)
+			require.Empty(t, state)
+		}
+	})
 	ctx := context.Background()
 
 	t.Run("successful redirect with state caching", func(t *testing.T) {

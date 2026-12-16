@@ -8,6 +8,15 @@ import (
 
 var ErrUnauthorizedOAuthRedirect = errors.New("unauthorized redirect")
 
+func parseOAuthRedirectURL(raw string) (*url.URL, error) {
+	target, err := url.Parse(raw)
+	if err != nil || (target.Scheme != "https" && target.Scheme != "http") ||
+		target.Hostname() == "" || target.User != nil || target.Fragment != "" {
+		return nil, ErrUnauthorizedOAuthRedirect
+	}
+	return target, nil
+}
+
 // OAuthFrontendURL validates every requested destination and returns the first
 // non-empty request, defaulting to the first configured frontend.
 func OAuthFrontendURL(configured string, requested ...string) (*url.URL, error) {
@@ -15,9 +24,8 @@ func OAuthFrontendURL(configured string, requested ...string) (*url.URL, error) 
 	var fallback *url.URL
 	for entry := range strings.SplitSeq(configured, ",") {
 		entry = strings.TrimSpace(entry)
-		frontend, err := url.Parse(entry)
-		if err != nil || (frontend.Scheme != "https" && frontend.Scheme != "http") ||
-			frontend.Hostname() == "" || frontend.User != nil || frontend.Fragment != "" {
+		frontend, err := parseOAuthRedirectURL(entry)
+		if err != nil {
 			return nil, ErrUnauthorizedOAuthRedirect
 		}
 		allowed[entry] = frontend
