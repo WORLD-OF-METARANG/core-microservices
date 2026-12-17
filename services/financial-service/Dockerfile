@@ -1,7 +1,7 @@
 # syntax=docker.arvancloud.ir/docker/dockerfile:1
 
 # Multi-stage build for Financial Service
-FROM docker.arvancloud.ir/golang:1.26.10-alpine AS builder
+FROM docker.arvancloud.ir/golang:1.26.12-alpine AS builder
 
 ENV CGO_ENABLED=0
 ENV GOPROXY=https://mirror.kargadan.ir/nexus/repository/go-group/,https://goproxy.cn,direct
