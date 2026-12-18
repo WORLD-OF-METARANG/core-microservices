@@ -1,7 +1,7 @@
 # syntax=docker.arvancloud.ir/docker/dockerfile:1
 
 # Builds gen-openapi and serves Swagger UI, regenerating the spec on every start.
-FROM docker.arvancloud.ir/golang:1.26.10-alpine AS builder
+FROM docker.arvancloud.ir/golang:1.26.12-alpine AS builder
 
 ENV CGO_ENABLED=0
 ENV GOPROXY=https://mirror.kargadan.ir/nexus/repository/go-group/,https://goproxy.cn,direct
@@ -23,5 +23,7 @@ COPY --link --from=builder /gen-openapi /usr/local/bin/gen-openapi
 COPY scripts/docker/openapi/entrypoint.sh /entrypoint.sh
 
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh /usr/local/bin/gen-openapi
+RUN install -d -o nginx -g nginx /usr/share/nginx/html/openapi
 
+USER nginx
 ENTRYPOINT ["/bin/sh", "/entrypoint.sh"]

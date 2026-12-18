@@ -28,6 +28,8 @@ spec:
         - name: dockerhub-credentials
       containers:
       - name: financial-service
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/abbasajorloo/financial-service:latest
         imagePullPolicy: Always
         ports:

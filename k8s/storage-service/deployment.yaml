@@ -42,6 +42,8 @@ spec:
         - name: dockerhub-credentials
       containers:
       - name: storage-service
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/abbasajorloo/storage-service:latest
         imagePullPolicy: Always
         ports:

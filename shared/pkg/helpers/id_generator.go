@@ -1,23 +1,28 @@
 package helpers
 
 import (
+	"crypto/rand"
 	"fmt"
-	"math/rand"
+	"math/big"
 	"time"
 
 	"github.com/google/uuid"
 )
 
 // IDGenerator generates various types of IDs
-type IDGenerator struct {
-	rand *rand.Rand
-}
+type IDGenerator struct{}
 
 // NewIDGenerator creates a new ID generator
 func NewIDGenerator() *IDGenerator {
-	return &IDGenerator{
-		rand: rand.New(rand.NewSource(time.Now().UnixNano())),
+	return &IDGenerator{}
+}
+
+func randomIndex(limit int) int {
+	value, err := rand.Int(rand.Reader, big.NewInt(int64(limit)))
+	if err != nil {
+		panic(fmt.Errorf("generate secure random index: %w", err))
 	}
+	return int(value.Int64())
 }
 
 // GenerateUUID generates a UUID v4
@@ -47,7 +52,7 @@ func (g *IDGenerator) GenerateFeaturePropertyID(prefix string, postfix uint64) s
 func (g *IDGenerator) GenerateOrderID() string {
 	now := time.Now()
 	timestamp := now.Unix()
-	random := g.rand.Intn(9999)
+	random := randomIndex(9999)
 	return fmt.Sprintf("ORD-%d-%04d", timestamp, random)
 }
 
@@ -60,7 +65,7 @@ func (g *IDGenerator) GenerateCode(length int) string {
 func (g *IDGenerator) GenerateNumericCode(length int) string {
 	code := ""
 	for i := 0; i < length; i++ {
-		code += fmt.Sprintf("%d", g.rand.Intn(10))
+		code += fmt.Sprintf("%d", randomIndex(10))
 	}
 	return code
 }
@@ -70,7 +75,7 @@ func (g *IDGenerator) randomAlphanumeric(length int) string {
 	const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	result := make([]byte, length)
 	for i := range result {
-		result[i] = chars[g.rand.Intn(len(chars))]
+		result[i] = chars[randomIndex(len(chars))]
 	}
 	return string(result)
 }
