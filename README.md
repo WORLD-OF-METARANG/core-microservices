@@ -1,4 +1,5 @@
 <!-- METARANG-7LANG-HEADER-START -->
+<!-- METARANG-DOC-REV: 2026-12-20T20:32:07Z | cb76d355eaa9 -->
 <div itemscope itemtype="https://schema.org/SoftwareSourceCode">
   <meta itemprop="name" content="WORLD-OF-METARANG / core-microservices" />
   <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/core-microservices" />
@@ -10,6 +11,7 @@
 ![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
 
 **Official Languages (7/7):** [English](https://github.com/WORLD-OF-METARANG/core-microservices/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/core-microservices/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/core-microservices/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/core-microservices/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/core-microservices/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/core-microservices/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/core-microservices/blob/main/docs/i18n/README.ja.md)
+
 > **Architectural Role (`backend-distributed` · `REPO-019`):** Tier-0 Constitutional Go 1.26.0 microservices backbone of **WORLD-OF-METARANG** (`go.work`: 16 independently deployable services + `shared/`), uniting 14 core Protocol Buffer contracts, Kong 3.0 declarative edge routing, real-time Socket.IO v4 pub/sub, MySQL 8 transactional ledgers, Redis 7, and Kubernetes/Istio orchestration.
 <!-- METARANG-7LANG-HEADER-END -->
 
