@@ -23,7 +23,7 @@ func NewBufGRPCTestServer() *BufGRPCTestServer {
 	lis := bufconn.Listen(bufSize)
 	return &BufGRPCTestServer{
 		Lis:    lis,
-		Server: grpc.NewServer(),
+		Server: grpc.NewServer(grpc.Creds(insecure.NewCredentials())),
 	}
 }
 
