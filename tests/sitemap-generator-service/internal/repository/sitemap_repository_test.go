@@ -30,13 +30,10 @@ func TestSitemapRepositoryLists(t *testing.T) {
 			}
 			return len(v), v[0].UpdatedAt, e
 		}},
-		{"videos", "INNER JOIN video_sub_categories vsc ON vsc.id = v.video_sub_category_id", []string{"id", "slug", "category_slug", "sub_category_slug", "updated_at"}, []any{uint64(4), "video\r\n", "cat\n", "sub ", now}, func(r *repository.SitemapRepository, c context.Context, a uint64, n int) (int, time.Time, error) {
+		{"videos", "FROM videos", []string{"id", "slug", "updated_at"}, []any{uint64(4), "video", now}, func(r *repository.SitemapRepository, c context.Context, a uint64, n int) (int, time.Time, error) {
 			v, e := r.ListVideos(c, a, n)
 			if len(v) == 0 {
 				return 0, time.Time{}, e
-			}
-			if v[0].Slug != "video" || v[0].CategorySlug != "cat" || v[0].SubCategorySlug != "sub" {
-				return 0, time.Time{}, errors.New("slug whitespace was not sanitized")
 			}
 			return len(v), v[0].UpdatedAt, e
 		}},

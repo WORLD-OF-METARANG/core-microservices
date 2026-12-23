@@ -33,6 +33,7 @@ type Repository interface {
 	ListLandOwners(ctx context.Context, afterID uint64, limit int) ([]models.UserRow, error)
 	ListBuildingOwners(ctx context.Context, afterID uint64, limit int) ([]models.UserRow, error)
 	ListVideos(ctx context.Context, afterID uint64, limit int) ([]models.VideoRow, error)
+	ListCanonicalVideos(ctx context.Context, afterID uint64, limit int) ([]models.VideoRow, error)
 	ListCategories(ctx context.Context, afterID uint64, limit int) ([]models.CategoryRow, error)
 	ListSubCategories(ctx context.Context, afterID uint64, limit int) ([]models.SubCategoryRow, error)
 	ListEvents(ctx context.Context, afterID uint64, limit int) ([]models.CalendarRow, error)
@@ -444,7 +445,7 @@ func (s *SitemapService) cleanupChunkedFiles(baseFile string, keepCount int) err
 
 func (s *SitemapService) generateVideos(ctx context.Context) error {
 	return s.writePaged(ctx, "education-single-video.xml", MaxURLsPerFile, func(ctx context.Context, afterID uint64, limit int) ([]models.URLEntry, uint64, int, error) {
-		videos, err := s.repo.ListVideos(ctx, afterID, limit)
+		videos, err := s.repo.ListCanonicalVideos(ctx, afterID, limit)
 		if err != nil {
 			return nil, afterID, 0, err
 		}
