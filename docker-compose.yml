@@ -827,6 +827,18 @@ services:
         - action: rebuild
           path: ./shared
 
+  # Prepare the bind mount before storage starts as UID 1000.
+  storage-uploads-init:
+    image: docker.arvancloud.ir/alpine:3.21
+    network_mode: none
+    user: "0:0"
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${UPLOADS_PATH:-./services/storage-service/uploads}:/app/uploads
+    command: ["chown", "-R", "1000:1000", "/app/uploads"]
+    restart: "no"
+
   # Storage Service - File Upload & Management
   storage-service:
     <<: *service-defaults
@@ -850,6 +862,8 @@ services:
       DB_HOST: metarang-mysql
     depends_on:
       <<: [*grpc-certs-depends, *migrate-depends]
+      storage-uploads-init:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
         restart: true

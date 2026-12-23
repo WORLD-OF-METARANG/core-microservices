@@ -38,12 +38,18 @@ spec:
         prometheus.io/path: "/metrics"
         traffic.sidecar.istio.io/excludeInboundPorts: "9090"
     spec:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
       imagePullSecrets:
         - name: dockerhub-credentials
       containers:
       - name: storage-service
         securityContext:
           allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
         image: docker.arvancloud.ir/abbasajorloo/storage-service:latest
         imagePullPolicy: Always
         ports:

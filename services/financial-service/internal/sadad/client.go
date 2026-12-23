@@ -3,7 +3,7 @@ package sadad
 
 import (
 	"bytes"
-	"crypto/des"
+	"crypto/des" // #nosec G502 -- Sadad VPG requires Triple-DES for the SignData field.
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -424,9 +424,9 @@ func generateSignData(data, base64Key string) (string, error) {
 		return "", err
 	}
 
-	// Sadad mandates Triple-DES for SignData; cannot substitute a different algorithm.
+	// #nosec G405 -- Sadad VPG requires Triple-DES for the SignData field.
 	// codeql[go/weak-cryptographic-algorithm]
-	block, err := des.NewTripleDESCipher(key)
+	block, err := des.NewTripleDESCipher(key) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-DES
 	if err != nil {
 		return "", fmt.Errorf("failed to create 3DES cipher: %w", err)
 	}
