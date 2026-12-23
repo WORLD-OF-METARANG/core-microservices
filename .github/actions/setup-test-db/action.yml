@@ -24,4 +24,9 @@ runs:
 
     - name: Load schema
       shell: bash
-      run: mysql -h ${{ inputs.host }} -u ${{ inputs.user }} -p${{ inputs.password }} ${{ inputs.database }} < scripts/schema.sql
+      env:
+        DB_HOST: ${{ inputs.host }}
+        DB_USER: ${{ inputs.user }}
+        MYSQL_PWD: ${{ inputs.password }}
+        DB_NAME: ${{ inputs.database }}
+      run: mysql -h "$DB_HOST" -u "$DB_USER" "$DB_NAME" < scripts/schema.sql

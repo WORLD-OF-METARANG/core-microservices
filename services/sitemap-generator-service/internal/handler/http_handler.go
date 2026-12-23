@@ -119,6 +119,7 @@ func (h *HTTPHandler) Upload(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, 25<<20)
 	if err := r.ParseMultipartForm(20 << 20); err != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid multipart upload")
 		return
