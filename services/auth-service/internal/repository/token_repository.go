@@ -127,7 +127,7 @@ func (r *tokenRepository) ValidateTokenSession(ctx context.Context, token string
 	}
 
 	// Update last_used_at
-	go r.updateLastUsedAt(patID)
+	go r.updateLastUsedAt(context.WithoutCancel(ctx), patID)
 
 	return &ValidatedToken{User: user, WalletLogin: walletLogin}, nil
 }
@@ -162,8 +162,8 @@ func (r *tokenRepository) FindTokenByHash(ctx context.Context, tokenHash string)
 	return token, nil
 }
 
-func (r *tokenRepository) updateLastUsedAt(tokenID uint64) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+func (r *tokenRepository) updateLastUsedAt(parentCtx context.Context, tokenID uint64) {
+	ctx, cancel := context.WithTimeout(parentCtx, 3*time.Second)
 	defer cancel()
 
 	query := `UPDATE personal_access_tokens SET last_used_at = ? WHERE id = ?`

@@ -54,10 +54,18 @@ func (h *HTTPAuthHandler) UpdateKYC(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Parse multipart form (max 10MB for melli_card image)
-	if err := r.ParseMultipartForm(10 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, 12<<20)
+	mr, err := r.MultipartReader()
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "failed to parse multipart form")
 		return
 	}
+	form, err := mr.ReadForm(10 << 20)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "failed to parse multipart form")
+		return
+	}
+	r.MultipartForm = form
 
 	// Extract form fields
 	fname := r.FormValue("fname")

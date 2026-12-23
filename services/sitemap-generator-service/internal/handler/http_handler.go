@@ -120,10 +120,17 @@ func (h *HTTPHandler) Upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 25<<20)
-	if err := r.ParseMultipartForm(20 << 20); err != nil {
+	mr, mrErr := r.MultipartReader()
+	if mrErr != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid multipart upload")
 		return
 	}
+	form, formErr := mr.ReadForm(20 << 20)
+	if formErr != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid multipart upload")
+		return
+	}
+	r.MultipartForm = form
 	language := r.FormValue("language")
 	file, header, err := r.FormFile("file")
 	if err != nil {
