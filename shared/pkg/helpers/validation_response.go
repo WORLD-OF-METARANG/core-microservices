@@ -170,6 +170,7 @@ func WriteValidationErrorResponse(w http.ResponseWriter, validationErrors valida
 		Errors:  errors,
 	}
 
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusUnprocessableEntity)
 	_ = json.NewEncoder(w).Encode(response)
@@ -185,6 +186,7 @@ func WriteValidationErrorResponseFromMap(w http.ResponseWriter, fieldErrors map[
 			Message: t.Invalid,
 			Errors:  fieldErrors,
 		}
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnprocessableEntity)
 		_ = json.NewEncoder(w).Encode(response)
@@ -203,6 +205,7 @@ func WriteValidationErrorResponseFromMap(w http.ResponseWriter, fieldErrors map[
 		Errors:  fieldErrors,
 	}
 
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusUnprocessableEntity)
 	_ = json.NewEncoder(w).Encode(response)
@@ -223,6 +226,7 @@ func WriteValidationErrorResponseFromString(w http.ResponseWriter, message strin
 		Errors:  make(map[string]string),
 	}
 
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusUnprocessableEntity)
 	_ = json.NewEncoder(w).Encode(response)

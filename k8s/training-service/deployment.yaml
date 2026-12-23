@@ -29,6 +29,8 @@ spec:
       containers:
       - name: training-service
         image: docker.arvancloud.ir/abbasajorloo/training-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50057

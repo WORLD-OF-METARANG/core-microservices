@@ -29,6 +29,8 @@ spec:
       containers:
       - name: calendar-service
         image: docker.arvancloud.ir/abbasajorloo/calendar-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50059

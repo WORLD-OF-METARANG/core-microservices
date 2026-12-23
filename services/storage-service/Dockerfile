@@ -1,7 +1,7 @@
 # syntax=docker.arvancloud.ir/docker/dockerfile:1
 
 # Multi-stage build for Storage Service
-FROM docker.arvancloud.ir/golang:1.26.10-alpine AS builder
+FROM docker.arvancloud.ir/golang:1.26.12-alpine AS builder
 
 ENV CGO_ENABLED=0
 ENV GOPROXY=https://mirror.kargadan.ir/nexus/repository/go-group/,https://goproxy.cn,direct
@@ -62,6 +62,8 @@ EXPOSE 50060
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD nc -z localhost 50060 || exit 1
+
+USER appuser
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["/app/storage-service"]

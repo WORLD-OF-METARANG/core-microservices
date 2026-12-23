@@ -35,8 +35,8 @@ func TestGenerateAllByActiveTranslation(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := &testutil.MockSitemapRepository{
-		Users:         []models.UserRow{{ID: 1, Code: "abc"}},
-		Videos:        []models.VideoRow{{ID: 1, Slug: "lesson"}},
+		Users:         []models.UserRow{{ID: 1, Code: "HM-2000001"}},
+		Videos:        []models.VideoRow{{ID: 1, CategorySlug: "cat", SubCategorySlug: "sub", Slug: "lesson"}},
 		Categories:    []models.CategoryRow{{ID: 1, Slug: "cat"}},
 		SubCategories: []models.SubCategoryRow{{ID: 1, CategorySlug: "cat", Slug: "sub"}},
 		Events:        []models.CalendarRow{{ID: 1}},
@@ -46,7 +46,7 @@ func TestGenerateAllByActiveTranslation(t *testing.T) {
 	if err := svc.GenerateAll(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	names := []string{"citizen.xml", "user-wallet.xml", "user-lands.xml", "user-buildings.xml", "education-single-video.xml", "education-category.xml", "education-sub-category.xml", "calendar-events.xml", "calendar-versions.xml"}
+	names := []string{"citizen.xml", "education-single-video.xml", "education-category.xml", "education-sub-category.xml", "calendar-events.xml", "calendar-versions.xml"}
 	for _, lang := range []string{"en", "fa"} {
 		for _, name := range names {
 			data, err := os.ReadFile(filepath.Join(dir, lang, name))
@@ -62,6 +62,11 @@ func TestGenerateAllByActiveTranslation(t *testing.T) {
 			}
 			if strings.Contains(string(data), "https://metarang.com/"+other+"/") {
 				t.Fatalf("%s/%s contains %s URL", lang, name, other)
+			}
+		}
+		for _, skipped := range []string{"user-wallet.xml", "user-lands.xml", "user-buildings.xml"} {
+			if _, err := os.Stat(filepath.Join(dir, lang, skipped)); !os.IsNotExist(err) {
+				t.Fatalf("expected %s/%s to be omitted by default", lang, skipped)
 			}
 		}
 	}

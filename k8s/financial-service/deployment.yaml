@@ -29,6 +29,8 @@ spec:
       containers:
       - name: financial-service
         image: docker.arvancloud.ir/abbasajorloo/financial-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50062

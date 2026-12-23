@@ -181,19 +181,38 @@ func SplitEntries(entries []models.URLEntry, maxPerFile int) [][]models.URLEntry
 	return chunks
 }
 
-// VideoURLs returns a watch URL for the given language and video slug.
-func VideoURLs(language, slug string) []string {
-	return []string{SiteBaseURL + "/" + language + "/education/watch/" + slug}
+func cleanURLSegment(raw string) string {
+	return strings.TrimSpace(strings.NewReplacer("\r", "", "\n", "").Replace(raw))
+}
+
+// VideoURLs returns the canonical 4-segment education video URL for the given language and slugs.
+func VideoURLs(language, categorySlug, subSlug, videoSlug string) []string {
+	cat := cleanURLSegment(categorySlug)
+	sub := cleanURLSegment(subSlug)
+	vid := cleanURLSegment(videoSlug)
+	if cat == "" || sub == "" || vid == "" {
+		return nil
+	}
+	return []string{SiteBaseURL + "/" + language + "/education/category/" + cat + "/" + sub + "/" + vid}
 }
 
 // CategoryURLs returns a category URL for the given language.
 func CategoryURLs(language, slug string) []string {
-	return []string{SiteBaseURL + "/" + language + "/education/category/" + slug}
+	cleaned := cleanURLSegment(slug)
+	if cleaned == "" {
+		return nil
+	}
+	return []string{SiteBaseURL + "/" + language + "/education/category/" + cleaned}
 }
 
 // SubCategoryURLs returns a sub-category URL for the given language.
 func SubCategoryURLs(language, categorySlug, subSlug string) []string {
-	return []string{SiteBaseURL + "/" + language + "/education/category/" + categorySlug + "/" + subSlug}
+	cat := cleanURLSegment(categorySlug)
+	sub := cleanURLSegment(subSlug)
+	if cat == "" || sub == "" {
+		return nil
+	}
+	return []string{SiteBaseURL + "/" + language + "/education/category/" + cat + "/" + sub}
 }
 
 // ImageLoc builds an admin panel uploads URL.
@@ -210,7 +229,11 @@ func EventURLs(language string, id uint64) []string {
 
 // VersionURLs returns a calendar version URL for the given language.
 func VersionURLs(language, versionTitle string) []string {
-	return []string{SiteBaseURL + "/" + language + "/versions/" + versionTitle}
+	cleaned := cleanURLSegment(versionTitle)
+	if cleaned == "" {
+		return nil
+	}
+	return []string{SiteBaseURL + "/" + language + "/versions/" + cleaned}
 }
 
 // UserWalletURLs returns a citizen wallet URL for the given language.
@@ -229,5 +252,9 @@ func UserBuildingsURLs(language, code string) []string {
 }
 
 func citizenPathURLs(language, code, path string) []string {
-	return []string{SiteBaseURL + "/" + language + "/citizens/" + code + "/" + path}
+	normalized := strings.ToLower(cleanURLSegment(code))
+	if normalized == "" {
+		return nil
+	}
+	return []string{SiteBaseURL + "/" + language + "/citizens/" + normalized + "/" + path}
 }

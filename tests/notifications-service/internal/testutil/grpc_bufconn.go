@@ -19,7 +19,7 @@ type BufGRPCTestServer struct {
 
 func NewBufGRPCTestServer() *BufGRPCTestServer {
 	lis := bufconn.Listen(bufSize)
-	return &BufGRPCTestServer{Lis: lis, Server: grpc.NewServer()}
+	return &BufGRPCTestServer{Lis: lis, Server: grpc.NewServer(grpc.Creds(insecure.NewCredentials()))}
 }
 
 func (s *BufGRPCTestServer) Start(t *testing.T) {

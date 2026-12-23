@@ -66,7 +66,8 @@ func (h *HTTPAuthHandler) redirectOAuth(w http.ResponseWriter, r *http.Request, 
 				h.writeGRPCErrorLocale(w, oauthRedirectDenied(h.locale))
 				return
 			}
-			http.Redirect(w, r, frontend.String(), http.StatusFound)
+			w.Header().Set("Location", frontend.String())
+			w.WriteHeader(http.StatusFound)
 			return
 		}
 	}
@@ -78,7 +79,8 @@ func (h *HTTPAuthHandler) redirectOAuth(w http.ResponseWriter, r *http.Request, 
 	}
 
 	if browser {
-		http.Redirect(w, r, resp.Url, http.StatusFound)
+		w.Header().Set("Location", resp.Url)
+		w.WriteHeader(http.StatusFound)
 		return
 	}
 
@@ -115,7 +117,8 @@ func (h *HTTPAuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	// Redirect to the configured frontend with token and expires_at query parameters.
 	if resp.RedirectUrl != "" {
 		setOAuthRecoveryHeaders(w)
-		http.Redirect(w, r, resp.RedirectUrl, http.StatusFound)
+		w.Header().Set("Location", resp.RedirectUrl)
+		w.WriteHeader(http.StatusFound)
 		return
 	}
 

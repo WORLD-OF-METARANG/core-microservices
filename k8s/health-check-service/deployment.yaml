@@ -28,6 +28,8 @@ spec:
       containers:
       - name: health-check-service
         image: docker.arvancloud.ir/abbasajorloo/health-check-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 8090

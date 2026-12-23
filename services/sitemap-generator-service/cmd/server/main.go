@@ -68,15 +68,17 @@ func main() {
 	publicSiteURL := getEnv("FRONTEND_URL", getEnv("PUBLIC_SITE_URL", "https://metarang.com"))
 	publicSitemapURL := getEnv("PUBLIC_SITEMAP_URL", strings.TrimRight(publicSiteURL, "/")+"/sitemaps")
 	interval := parseDurationHours(getEnv("SITEMAP_SCHEDULER_INTERVAL_HOURS", "24"), 24*time.Hour)
+	indexCitizenSubtabs := parseBoolEnv(getEnv("INDEX_CITIZEN_SUBTABS", "false"))
 
 	repo := repository.NewSitemapRepository(conn.DB)
 	managementRepo := repository.NewManagementRepository(conn.DB)
 	sitemapService := service.NewSitemapService(repo, writer, service.Config{
-		TemplatesPath:    templatesPath,
-		AdminPanelURL:    adminPanelURL,
-		PublicSiteURL:    publicSiteURL,
-		PublicSitemapURL: publicSitemapURL,
-		Translations:     service.NewTranslationSource(adminPanelURL, filepath.Join(exportPath, ".translations-cache.json")),
+		TemplatesPath:       templatesPath,
+		AdminPanelURL:       adminPanelURL,
+		PublicSiteURL:       publicSiteURL,
+		PublicSitemapURL:    publicSitemapURL,
+		IndexCitizenSubtabs: indexCitizenSubtabs,
+		Translations:        service.NewTranslationSource(adminPanelURL, filepath.Join(exportPath, ".translations-cache.json")),
 	}).WithLogger(log)
 
 	httpPort := getEnv("HTTP_PORT", "8071")
@@ -128,4 +130,12 @@ func parseDurationHours(raw string, fallback time.Duration) time.Duration {
 		return fallback
 	}
 	return time.Duration(hours) * time.Hour
+}
+
+func parseBoolEnv(raw string) bool {
+	val, err := strconv.ParseBool(strings.TrimSpace(raw))
+	if err != nil {
+		return false
+	}
+	return val
 }

@@ -55,7 +55,13 @@ func TestBuilderHelpers(t *testing.T) {
 	if got := ImageLoc("https://admin.test/", "/x.jpg"); got != "https://admin.test/uploads/x.jpg" {
 		t.Fatal(got)
 	}
-	if got := VersionURLs("fa", "v1"); len(got) != 1 || !strings.Contains(got[0], "/fa/versions/v1") {
+	if got := VersionURLs("fa", "v1\r\n"); len(got) != 1 || !strings.Contains(got[0], "/fa/versions/v1") {
 		t.Fatal(got)
+	}
+	if got := VideoURLs("fa", "cat-1\r", "sub-1\n", "vid-1 "); len(got) != 1 || got[0] != "https://metarang.com/fa/education/category/cat-1/sub-1/vid-1" {
+		t.Fatalf("unexpected 4-segment video URL: %v", got)
+	}
+	if got := VideoURLs("fa", "", "sub-1", "vid-1"); got != nil {
+		t.Fatalf("expected nil for empty category slug: %v", got)
 	}
 }

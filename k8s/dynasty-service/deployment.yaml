@@ -29,6 +29,8 @@ spec:
       containers:
       - name: dynasty-service
         image: docker.arvancloud.ir/abbasajorloo/dynasty-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50055

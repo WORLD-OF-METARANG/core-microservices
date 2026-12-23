@@ -2,7 +2,7 @@
 package service
 
 import (
-	"crypto/md5"
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -35,7 +35,7 @@ type ChunkManager struct {
 // NewChunkManager creates a new chunk manager
 func NewChunkManager(baseTempDir string) (*ChunkManager, error) {
 	// Create base temp directory if it doesn't exist
-	if err := os.MkdirAll(baseTempDir, 0755); err != nil {
+	if err := os.MkdirAll(baseTempDir, 0750); err != nil {
 		return nil, fmt.Errorf("failed to create temp directory: %w", err)
 	}
 
@@ -86,7 +86,7 @@ func (cm *ChunkManager) GetOrCreateSession(uploadID, filename, contentType strin
 
 	// Create temp directory for this session
 	tempDir := filepath.Join(cm.baseTempDir, uploadID)
-	if err := os.MkdirAll(tempDir, 0755); err != nil {
+	if err := os.MkdirAll(tempDir, 0750); err != nil {
 		return nil, fmt.Errorf("failed to create session temp directory: %w", err)
 	}
 
@@ -120,7 +120,7 @@ func (cm *ChunkManager) SaveChunk(session *ChunkSession, chunkIndex int32, chunk
 
 	// Write chunk to temp file
 	chunkPath := filepath.Join(session.TempDir, fmt.Sprintf("chunk_%d", chunkIndex))
-	if err := os.WriteFile(chunkPath, chunkData, 0644); err != nil {
+	if err := os.WriteFile(chunkPath, chunkData, 0600); err != nil {
 		return fmt.Errorf("failed to write chunk: %w", err)
 	}
 
@@ -162,15 +162,17 @@ func (cm *ChunkManager) AssembleFile(session *ChunkSession) ([]byte, string, str
 	// Open a buffer to assemble the file
 	var assembledData []byte
 
-	// Assemble chunks in order
+	// Assemble chunks in order using os.OpenRoot for traversal-safe reads
+	dirRoot, err := os.OpenRoot(session.TempDir)
+	if err != nil {
+		return nil, "", "", fmt.Errorf("failed to open session temp dir: %w", err)
+	}
+	defer func() { _ = dirRoot.Close() }()
 	for i := int32(0); i < session.TotalChunks; i++ {
-		chunkPath := filepath.Join(session.TempDir, fmt.Sprintf("chunk_%d", i))
-
-		chunkData, err := os.ReadFile(chunkPath)
+		chunkData, err := dirRoot.ReadFile(fmt.Sprintf("chunk_%d", i))
 		if err != nil {
 			return nil, "", "", fmt.Errorf("failed to read chunk %d: %w", i, err)
 		}
-
 		assembledData = append(assembledData, chunkData...)
 	}
 
@@ -224,9 +226,9 @@ func (cm *ChunkManager) createUniqueFilename(originalFilename string, fileData [
 	ext := filepath.Ext(originalFilename)
 
 	// Create MD5 hash of file content for unique identification
-	hash := md5.New()
+	hash := sha256.New()
 	hash.Write(fileData)
-	hashSum := hash.Sum(nil)
+	hashSum := hash.Sum(nil)[:16]
 
 	// Use first 16 characters of hash (32 hex characters = 16 bytes)
 	hashStr := fmt.Sprintf("%x", hashSum)

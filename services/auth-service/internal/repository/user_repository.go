@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -154,6 +155,9 @@ func (r *userRepository) Create(ctx context.Context, user *models.User) error {
 	id, err := result.LastInsertId()
 	if err != nil {
 		return fmt.Errorf("failed to get last insert id: %w", err)
+	}
+	if id < 0 {
+		return fmt.Errorf("invalid negative insert id: %d", id)
 	}
 	user.ID = uint64(id)
 
@@ -474,8 +478,8 @@ func (r *userRepository) ListUsers(ctx context.Context, search string, orderBy s
 	offset := (page - 1) * limit
 
 	// Build WHERE clause
-	whereClause := "WHERE u.code != 'hm-2000000'"
-	args := []interface{}{}
+	whereClause := "WHERE LOWER(u.code) != ?"
+	args := []interface{}{"hm-2000000"}
 
 	if search != "" {
 		whereClause += " AND u.name LIKE ?"
@@ -578,7 +582,7 @@ func (r *userRepository) GetUsersLevelsForList(ctx context.Context, userIDs []ui
 	}
 
 	placeholders := buildUserIDPlaceholders(len(userIDs))
-	query := fmt.Sprintf(`
+	query := strings.Join([]string{`
 		SELECT lu.user_id, l.id, l.name, l.slug, CAST(l.score AS SIGNED) as score,
 		       COALESCE((
 				   SELECT i.url
@@ -590,9 +594,9 @@ func (r *userRepository) GetUsersLevelsForList(ctx context.Context, userIDs []ui
 			   ), '') as image_url
 		FROM level_user lu
 		INNER JOIN levels l ON l.id = lu.level_id
-		WHERE lu.user_id IN (%s)
+		WHERE lu.user_id IN (`, placeholders, `)
 		ORDER BY lu.user_id ASC, l.id ASC
-	`, placeholders)
+	`}, "")
 
 	args := make([]interface{}, len(userIDs))
 	for i, id := range userIDs {
@@ -823,7 +827,7 @@ func (r *userRepository) GetNextLevelScore(ctx context.Context, currentScore int
 		return 0, fmt.Errorf("failed to get next level score: %w", err)
 	}
 	if nextScore.Valid {
-		return int32(nextScore.Int64), nil
+		return clampInt32(nextScore.Int64), nil
 	}
 	return 0, nil
 }
@@ -850,14 +854,24 @@ func (r *userRepository) GetFeatureCounts(ctx context.Context, userID uint64) (m
 	}
 
 	if maskoniCount.Valid {
-		maskoni = int32(maskoniCount.Int64)
+		maskoni = clampInt32(maskoniCount.Int64)
 	}
 	if tejariCount.Valid {
-		tejari = int32(tejariCount.Int64)
+		tejari = clampInt32(tejariCount.Int64)
 	}
 	if amoozeshiCount.Valid {
-		amoozeshi = int32(amoozeshiCount.Int64)
+		amoozeshi = clampInt32(amoozeshiCount.Int64)
 	}
 
 	return maskoni, tejari, amoozeshi, nil
+}
+
+func clampInt32(v int64) int32 {
+	if v > math.MaxInt32 {
+		return math.MaxInt32
+	}
+	if v < math.MinInt32 {
+		return math.MinInt32
+	}
+	return int32(v)
 }

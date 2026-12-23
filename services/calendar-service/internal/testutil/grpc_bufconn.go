@@ -14,7 +14,7 @@ const bufSize = 1024 * 1024
 // DialBufConn registers a gRPC server and returns a client connection and cleanup.
 func DialBufConn(register func(*grpc.Server)) (*grpc.ClientConn, func()) {
 	lis := bufconn.Listen(bufSize)
-	s := grpc.NewServer()
+	s := grpc.NewServer(grpc.Creds(insecure.NewCredentials()))
 	register(s)
 	go func() { _ = s.Serve(lis) }()
 

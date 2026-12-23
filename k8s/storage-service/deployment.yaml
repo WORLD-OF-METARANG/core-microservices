@@ -43,6 +43,8 @@ spec:
       containers:
       - name: storage-service
         image: docker.arvancloud.ir/abbasajorloo/storage-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50060

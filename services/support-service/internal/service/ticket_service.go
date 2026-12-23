@@ -2,9 +2,10 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
-	"math/rand"
+	"math/big"
 	"strings"
 	"time"
 
@@ -44,7 +45,13 @@ func (s *ticketService) CreateTicket(ctx context.Context, userID uint64, title, 
 		return nil, err
 	}
 
-	code := rand.Int31n(900000) + 100000
+	n, err := rand.Int(rand.Reader, big.NewInt(900000))
+	var code int32 = 100000
+	if err == nil {
+		if v := n.Int64(); v >= 0 && v < 900000 {
+			code += int32(v)
+		}
+	}
 
 	ticket := &models.Ticket{
 		Title:      title,
@@ -70,7 +77,7 @@ func (s *ticketService) CreateTicket(ctx context.Context, userID uint64, title, 
 	}
 
 	if receiverID != nil {
-		go s.sendTicketNotification(*receiverID, fullTicket, fullTicket.SenderName, senderImage(fullTicket), ticketNotificationReceived)
+		go s.sendTicketNotification(context.WithoutCancel(ctx), *receiverID, fullTicket, fullTicket.SenderName, senderImage(fullTicket), ticketNotificationReceived)
 	}
 
 	return fullTicket, nil
@@ -179,7 +186,7 @@ func (s *ticketService) AddResponse(ctx context.Context, ticketID, userID uint64
 	}
 
 	if otherID := ticket.OtherParticipantID(userID); otherID != 0 {
-		go s.sendTicketNotification(otherID, updatedTicket, userName, actorImage(ticket, userID), ticketNotificationResponse)
+		go s.sendTicketNotification(context.WithoutCancel(ctx), otherID, updatedTicket, userName, actorImage(ticket, userID), ticketNotificationResponse)
 	}
 
 	return updatedTicket, nil
@@ -277,7 +284,7 @@ const (
 	ticketNotificationResponse ticketNotificationKind = "response"
 )
 
-func (s *ticketService) sendTicketNotification(userID uint64, ticket *models.TicketWithRelations, actorName, actorImage string, kind ticketNotificationKind) {
+func (s *ticketService) sendTicketNotification(parentCtx context.Context, userID uint64, ticket *models.TicketWithRelations, actorName, actorImage string, kind ticketNotificationKind) {
 	conn, err := grpcutil.NewClient(s.notificationServiceAddr)
 	if err != nil {
 		fmt.Printf("Failed to connect to notification service: %v\n", err)
@@ -287,7 +294,7 @@ func (s *ticketService) sendTicketNotification(userID uint64, ticket *models.Tic
 
 	client := pbNotification.NewNotificationServiceClient(conn)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(parentCtx, 5*time.Second)
 	defer cancel()
 
 	if actorName == "" {

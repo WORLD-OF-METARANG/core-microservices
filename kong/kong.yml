@@ -672,3 +672,8 @@ plugins:
       max_age: 60
       # Kong answers OPTIONS; do not proxy preflight to upstream (avoids ACAO:* clash).
       preflight_continue: false
+  - name: response-transformer
+    config:
+      add:
+        headers:
+          - "X-Robots-Tag: noindex, nofollow"

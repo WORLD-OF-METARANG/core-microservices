@@ -119,10 +119,18 @@ func (h *HTTPHandler) Upload(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
-	if err := r.ParseMultipartForm(20 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, 25<<20)
+	mr, mrErr := r.MultipartReader()
+	if mrErr != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid multipart upload")
 		return
 	}
+	form, formErr := mr.ReadForm(20 << 20)
+	if formErr != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid multipart upload")
+		return
+	}
+	r.MultipartForm = form
 	language := r.FormValue("language")
 	file, header, err := r.FormFile("file")
 	if err != nil {
@@ -197,6 +205,7 @@ func (h *HTTPHandler) Logs(w http.ResponseWriter, r *http.Request) {
 
 // Health returns a simple OK response.
 func (h *HTTPHandler) Health(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 }
@@ -222,17 +231,20 @@ func (h *HTTPHandler) Generate(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "generation failed")
 		return
 	}
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "generated"})
 }
 
 func writeJSONError(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": message})
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(payload)

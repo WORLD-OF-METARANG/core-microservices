@@ -28,6 +28,8 @@ spec:
       containers:
       - name: websocket-gateway
         image: docker.arvancloud.ir/abbasajorloo/websocket-gateway:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 3002

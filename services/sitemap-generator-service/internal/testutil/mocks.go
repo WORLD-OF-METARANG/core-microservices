@@ -76,6 +76,10 @@ func (m *MockSitemapRepository) ListVideos(ctx context.Context, afterID uint64, 
 	return pageSlice(m.Videos, afterID, limit, func(v models.VideoRow) uint64 { return v.ID }), nil
 }
 
+func (m *MockSitemapRepository) ListCanonicalVideos(ctx context.Context, afterID uint64, limit int) ([]models.VideoRow, error) {
+	return m.ListVideos(ctx, afterID, limit)
+}
+
 func (m *MockSitemapRepository) ListCategories(ctx context.Context, afterID uint64, limit int) ([]models.CategoryRow, error) {
 	if m.ListCategoriesFunc != nil {
 		return m.ListCategoriesFunc(ctx, afterID, limit)

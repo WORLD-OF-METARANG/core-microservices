@@ -7,8 +7,11 @@ import (
 )
 
 func TestVideoURLs(t *testing.T) {
-	assertStrings(t, sitemap.VideoURLs("fa", "my-video"), []string{"https://metarang.com/fa/education/watch/my-video"})
-	assertStrings(t, sitemap.VideoURLs("en", "my-video"), []string{"https://metarang.com/en/education/watch/my-video"})
+	assertStrings(t, sitemap.VideoURLs("fa", "programming", "go", "my-video"), []string{"https://metarang.com/fa/education/category/programming/go/my-video"})
+	assertStrings(t, sitemap.VideoURLs("en", "programming\r\n", "go\n", "my-video "), []string{"https://metarang.com/en/education/category/programming/go/my-video"})
+	if got := sitemap.VideoURLs("fa", "", "go", "my-video"); got != nil {
+		t.Fatalf("expected nil when category slug is empty, got %v", got)
+	}
 }
 
 func TestCategoryURLs(t *testing.T) {

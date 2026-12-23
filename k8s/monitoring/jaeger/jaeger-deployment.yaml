@@ -32,6 +32,8 @@ spec:
       containers:
         - name: jaeger
           image: docker.arvancloud.ir/jaegertracing/all-in-one:1.50
+          securityContext:
+            allowPrivilegeEscalation: false
           env:
             - name: COLLECTOR_ZIPKIN_HOST_PORT
               value: ":9411"
