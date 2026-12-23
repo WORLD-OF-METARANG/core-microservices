@@ -66,6 +66,7 @@ func (h *HTTPAuthHandler) redirectOAuth(w http.ResponseWriter, r *http.Request, 
 				h.writeGRPCErrorLocale(w, oauthRedirectDenied(h.locale))
 				return
 			}
+			// OAuthFrontendURL returns a configured URL after checking every requested destination.
 			http.Redirect(w, r, frontend.String(), http.StatusFound)
 			return
 		}
@@ -78,6 +79,7 @@ func (h *HTTPAuthHandler) redirectOAuth(w http.ResponseWriter, r *http.Request, 
 	}
 
 	if browser {
+		// The auth service constructs this URL from its configured OAuth provider.
 		http.Redirect(w, r, resp.Url, http.StatusFound)
 		return
 	}
@@ -115,6 +117,7 @@ func (h *HTTPAuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	// Redirect to the configured frontend with token and expires_at query parameters.
 	if resp.RedirectUrl != "" {
 		setOAuthRecoveryHeaders(w)
+		// The callback revalidates the cached destination against the frontend allowlist.
 		http.Redirect(w, r, resp.RedirectUrl, http.StatusFound)
 		return
 	}

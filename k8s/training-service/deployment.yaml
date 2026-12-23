@@ -28,6 +28,8 @@ spec:
         - name: dockerhub-credentials
       containers:
       - name: training-service
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/abbasajorloo/training-service:latest
         imagePullPolicy: Always
         ports:

@@ -19,6 +19,7 @@ import (
 	"metarang/calendar-service/internal/models"
 	"metarang/calendar-service/internal/service"
 	"metarang/calendar-service/internal/testutil"
+	integrationtestutil "metarang/calendar-service/tests/internal/testutil"
 )
 
 func TestGetEvents_DefaultPagination(t *testing.T) {
@@ -30,7 +31,7 @@ func TestGetEvents_DefaultPagination(t *testing.T) {
 		return &models.CalendarStats{}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -52,7 +53,7 @@ func TestGetEvents_WithDateNoPagination(t *testing.T) {
 		return &models.CalendarStats{}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -78,7 +79,7 @@ func TestGetEvents_WithUserInteraction(t *testing.T) {
 		return &models.Interaction{Liked: true}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -114,7 +115,7 @@ func TestGetEvents_VersionType(t *testing.T) {
 		}}, false, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -139,7 +140,7 @@ func TestGetEvent_Found(t *testing.T) {
 		return &models.CalendarStats{ViewsCount: 1}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -156,7 +157,7 @@ func TestGetEvent_NotFound(t *testing.T) {
 		return nil, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -182,7 +183,7 @@ func TestGetEvent_HasLiked(t *testing.T) {
 		return &models.Interaction{Liked: true}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -207,7 +208,7 @@ func TestGetEvent_HasDisliked(t *testing.T) {
 		return &models.Interaction{Liked: false}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -226,7 +227,7 @@ func TestFilterByDateRange_OK(t *testing.T) {
 		return []*models.Calendar{{ID: 9, Title: "X", StartsAt: st, EndsAt: &en, Color: "#abc"}}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -246,7 +247,7 @@ func TestGetLatestVersion_Present(t *testing.T) {
 		return "v3", nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -263,7 +264,7 @@ func TestGetLatestVersion_Empty(t *testing.T) {
 		return "", nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -276,7 +277,7 @@ func TestGetLatestVersion_Empty(t *testing.T) {
 
 func TestAddInteraction_InvalidLiked(t *testing.T) {
 	svc := service.NewCalendarService(&testutil.MockCalendarRepo{})
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -319,7 +320,7 @@ func TestAddInteraction_Like(t *testing.T) {
 		return nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -345,7 +346,7 @@ func TestAddInteraction_Remove(t *testing.T) {
 		return nil, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -364,7 +365,7 @@ func TestGetEvents_ServiceError(t *testing.T) {
 		return nil, false, errors.New("db error")
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -384,7 +385,7 @@ func TestGetEvent_InternalError(t *testing.T) {
 		return nil, errors.New("db error")
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -402,7 +403,7 @@ func TestFilterByDateRange_Error(t *testing.T) {
 		return nil, errors.New("db error")
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -422,7 +423,7 @@ func TestGetLatestVersion_Error(t *testing.T) {
 		return "", errors.New("db error")
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -440,7 +441,7 @@ func TestAddInteraction_ServiceError(t *testing.T) {
 		return errors.New("db error")
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -469,7 +470,7 @@ func TestGetEvent_WithClientIP(t *testing.T) {
 		return &models.CalendarStats{}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()
@@ -499,7 +500,7 @@ func TestGetEvents_FullEventFields(t *testing.T) {
 		return &models.CalendarStats{ViewsCount: 3, LikesCount: 2, DislikesCount: 1}, nil
 	}
 	svc := service.NewCalendarService(m)
-	conn, cleanup := testutil.DialBufConn(func(s *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(s *grpc.Server) {
 		handler.RegisterCalendarHandler(s, svc)
 	})
 	defer cleanup()

@@ -12,11 +12,11 @@ import (
 	pb "metarang/shared/pb/social"
 	"metarang/social-service/internal/handler"
 	"metarang/social-service/internal/models"
-	"metarang/social-service/internal/testutil"
+	integrationtestutil "metarang/social-service/tests/internal/testutil"
 )
 
 func TestFollowHandler_GetFollowing_Error(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			getFollowing: func(context.Context, uint64) ([]*models.FollowResource, error) {
 				return nil, errors.New("db")
@@ -33,7 +33,7 @@ func TestFollowHandler_GetFollowing_Error(t *testing.T) {
 }
 
 func TestFollowHandler_Unfollow_ServiceError(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			unfollow: func(context.Context, uint64, uint64) error {
 				return errors.New("delete failed")
@@ -50,7 +50,7 @@ func TestFollowHandler_Unfollow_ServiceError(t *testing.T) {
 }
 
 func TestFollowHandler_Remove_ServiceError(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			remove: func(context.Context, uint64, uint64) error {
 				return errors.New("remove failed")
@@ -67,7 +67,7 @@ func TestFollowHandler_Remove_ServiceError(t *testing.T) {
 }
 
 func TestFollowHandler_Follow_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{})
 	})
 	defer cleanup()

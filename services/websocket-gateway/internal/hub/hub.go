@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -349,13 +350,23 @@ func userStatusID(data map[string]any) (uint64, bool) {
 func numericID(value any) (uint64, bool) {
 	switch v := value.(type) {
 	case float64:
+		// JSON decoded as float64 cannot distinguish every integer above this limit.
+		if math.IsNaN(v) || v < 0 || v > (1<<53)-1 || math.Trunc(v) != v {
+			return 0, false
+		}
 		return uint64(v), true
 	case json.Number:
-		n, err := v.Int64()
-		return uint64(n), err == nil
+		n, err := strconv.ParseUint(string(v), 10, 64)
+		return n, err == nil
 	case int:
+		if v < 0 {
+			return 0, false
+		}
 		return uint64(v), true
 	case int64:
+		if v < 0 {
+			return 0, false
+		}
 		return uint64(v), true
 	case uint64:
 		return v, true

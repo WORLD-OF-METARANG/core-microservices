@@ -9,6 +9,8 @@ APP_URL="${APP_URL%/}"
 REPO_ROOT="${REPO_ROOT:-/workspace}"
 HTML_DIR="/usr/share/nginx/html"
 SRC_DIR="${REPO_ROOT}/openapi"
+generated_spec="$(mktemp)"
+trap 'rm -f -- "$generated_spec"' EXIT
 
 if [ ! -f "${SRC_DIR}/routes.yaml" ]; then
 	echo "openapi: missing ${SRC_DIR}/routes.yaml" >&2
@@ -18,7 +20,7 @@ fi
 echo "openapi: regenerating OpenAPI specification..."
 (
 	cd "${REPO_ROOT}"
-	APP_URL="${APP_URL}" gen-openapi
+	APP_URL="${APP_URL}" OPENAPI_OUTPUT_PATH="${generated_spec}" gen-openapi
 )
 
 mkdir -p "${HTML_DIR}/openapi"
@@ -39,10 +41,12 @@ if [ "$APP_URL" != "http://localhost:8000" ]; then
 			next
 		}
 		{ print }
-	' "${SRC_DIR}/openapi.yaml" > "${HTML_DIR}/openapi/openapi.yaml"
+	' "${generated_spec}" > "${HTML_DIR}/openapi/openapi.yaml"
 else
-	cp "${SRC_DIR}/openapi.yaml" "${HTML_DIR}/openapi/openapi.yaml"
+	cat "${generated_spec}" > "${HTML_DIR}/openapi/openapi.yaml"
 fi
+rm -f -- "${generated_spec}"
+trap - EXIT
 
 # Stock Swagger UI initializer + Docker configurator (do not overwrite initializer.js).
 export URL="${URL:-/openapi/openapi.yaml}"

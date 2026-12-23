@@ -49,14 +49,14 @@ func (r *SitemapRepository) listUsers(ctx context.Context, afterID uint64, limit
 	query := `
 		SELECT id, code, updated_at
 		FROM users
-		WHERE id > ? AND code IS NOT NULL AND code != '' AND code != 'hm-2000000'
+		WHERE id > ? AND code IS NOT NULL AND code != '' AND LOWER(code) != ?
 		ORDER BY id ASC
 		LIMIT ?
 	`
 	if predicate != "" {
-		query = `SELECT id, code, updated_at FROM users WHERE id > ? AND code IS NOT NULL AND code != '' AND code != 'hm-2000000' AND ` + predicate + ` ORDER BY id ASC LIMIT ?`
+		query = `SELECT id, code, updated_at FROM users WHERE id > ? AND code IS NOT NULL AND code != '' AND LOWER(code) != ? AND ` + predicate + ` ORDER BY id ASC LIMIT ?`
 	}
-	rows, err := r.db.QueryContext(ctx, query, afterID, limit)
+	rows, err := r.db.QueryContext(ctx, query, afterID, "hm-2000000", limit)
 	if err != nil {
 		return nil, fmt.Errorf("list users: %w", err)
 	}

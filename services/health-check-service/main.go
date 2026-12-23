@@ -213,7 +213,14 @@ func main() {
 	log.Printf("📊 Health check endpoint: http://localhost:%s/health", port)
 	log.Printf("📈 Prometheus metrics endpoint: http://localhost:%s/metrics", port)
 
-	if err := http.ListenAndServe(":"+port, nil); err != nil {
+	server := &http.Server{
+		Addr:              ":" + port,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       time.Minute,
+	}
+	if err := server.ListenAndServe(); err != nil {
 		log.Fatalf("Failed to start health check service: %v", err)
 	}
 }
