@@ -2,7 +2,7 @@
 package service
 
 import (
-	"crypto/md5"
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -224,9 +224,9 @@ func (cm *ChunkManager) createUniqueFilename(originalFilename string, fileData [
 	ext := filepath.Ext(originalFilename)
 
 	// Create MD5 hash of file content for unique identification
-	hash := md5.New()
+	hash := sha256.New()
 	hash.Write(fileData)
-	hashSum := hash.Sum(nil)
+	hashSum := hash.Sum(nil)[:16]
 
 	// Use first 16 characters of hash (32 hex characters = 16 bytes)
 	hashStr := fmt.Sprintf("%x", hashSum)

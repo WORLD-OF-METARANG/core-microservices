@@ -63,5 +63,7 @@ EXPOSE 50060
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD nc -z localhost 50060 || exit 1
 
+USER appuser
+
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["/app/storage-service"]

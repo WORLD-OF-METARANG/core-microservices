@@ -2,9 +2,10 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
-	"math/rand"
+	"math/big"
 	"strings"
 	"time"
 
@@ -44,7 +45,11 @@ func (s *ticketService) CreateTicket(ctx context.Context, userID uint64, title, 
 		return nil, err
 	}
 
-	code := rand.Int31n(900000) + 100000
+	n, err := rand.Int(rand.Reader, big.NewInt(900000))
+	var code int32 = 100000
+	if err == nil {
+		code += int32(n.Int64())
+	}
 
 	ticket := &models.Ticket{
 		Title:      title,

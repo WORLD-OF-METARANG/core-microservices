@@ -1,0 +1,3 @@
+# Sadad/Shaparak Iranian bank payment gateway strictly mandates Triple-DES (3DES) for SignData;
+# algorithm substitution breaks payment verification (already documented with codeql annotation).
+services/financial-service/internal/sadad/client.go

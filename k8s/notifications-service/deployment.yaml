@@ -29,6 +29,8 @@ spec:
       containers:
       - name: notifications-service
         image: docker.arvancloud.ir/abbasajorloo/notifications-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50058

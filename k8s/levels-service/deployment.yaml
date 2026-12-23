@@ -28,6 +28,8 @@ spec:
       containers:
       - name: levels-service
         image: docker.arvancloud.ir/abbasajorloo/levels-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50054

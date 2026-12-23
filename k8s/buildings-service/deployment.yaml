@@ -28,6 +28,8 @@ spec:
       containers:
       - name: buildings-service
         image: docker.arvancloud.ir/abbasajorloo/buildings-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50063

@@ -28,6 +28,8 @@ spec:
       containers:
       - name: auth-service
         image: docker.arvancloud.ir/abbasajorloo/auth-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50051

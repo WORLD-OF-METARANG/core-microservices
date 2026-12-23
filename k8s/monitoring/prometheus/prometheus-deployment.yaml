@@ -316,6 +316,8 @@ spec:
       containers:
         - name: prometheus
           image: registry.docker.ir/prom/prometheus:v2.47.0
+          securityContext:
+            allowPrivilegeEscalation: false
           args:
             - '--config.file=/etc/prometheus/prometheus.yml'
             - '--storage.tsdb.path=/prometheus'

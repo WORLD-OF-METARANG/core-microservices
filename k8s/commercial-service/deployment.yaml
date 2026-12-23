@@ -29,6 +29,8 @@ spec:
       containers:
       - name: commercial-service
         image: docker.arvancloud.ir/abbasajorloo/commercial-service:latest
+        securityContext:
+          allowPrivilegeEscalation: false
         imagePullPolicy: Always
         ports:
         - containerPort: 50052

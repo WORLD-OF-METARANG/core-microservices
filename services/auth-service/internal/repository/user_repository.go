@@ -474,7 +474,7 @@ func (r *userRepository) ListUsers(ctx context.Context, search string, orderBy s
 	offset := (page - 1) * limit
 
 	// Build WHERE clause
-	whereClause := "WHERE u.code != 'hm-2000000'"
+	whereClause := "WHERE LOWER(u.code) != 'hm-2000000'"
 	args := []interface{}{}
 
 	if search != "" {

@@ -24,4 +24,6 @@ COPY scripts/docker/openapi/entrypoint.sh /entrypoint.sh
 
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh /usr/local/bin/gen-openapi
 
+USER nginx
+
 ENTRYPOINT ["/bin/sh", "/entrypoint.sh"]

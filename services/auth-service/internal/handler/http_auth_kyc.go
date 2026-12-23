@@ -140,7 +140,7 @@ func formatKYCResponse(resp *pb.KYCResponse) map[string]interface{} {
 		"gender":     resp.Gender,
 	}
 	if resp.Errors != "" {
-		var errorsField interface{}
+		var errorsField map[string]any
 		if err := json.Unmarshal([]byte(resp.Errors), &errorsField); err == nil {
 			response["errors"] = errorsField
 		} else {

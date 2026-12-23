@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"net/url"
+	"strings"
 )
 
 var ErrUnauthorizedOAuthRedirect = errors.New("unauthorized redirect")
@@ -15,7 +16,7 @@ func OAuthFrontendURL(configured string, requested ...string) (*url.URL, error) 
 		return nil, ErrUnauthorizedOAuthRedirect
 	}
 	for _, destination := range requested {
-		if destination != "" && destination != configured {
+		if destination != "" && !strings.EqualFold(strings.TrimRight(destination, "/"), strings.TrimRight(configured, "/")) {
 			return nil, ErrUnauthorizedOAuthRedirect
 		}
 	}
