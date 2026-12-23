@@ -47,8 +47,10 @@ func (s *ticketService) CreateTicket(ctx context.Context, userID uint64, title, 
 
 	n, err := rand.Int(rand.Reader, big.NewInt(900000))
 	var code int32 = 100000
-	if err == nil && n.Int64() >= 0 && n.Int64() < 900000 {
-		code += int32(n.Int64())
+	if err == nil {
+		if v := n.Int64(); v >= 0 && v < 900000 {
+			code += int32(v)
+		}
 	}
 
 	ticket := &models.Ticket{
