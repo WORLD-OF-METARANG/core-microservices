@@ -21,6 +21,9 @@ func TestHealth(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"status":"ok"`) {
 		t.Fatalf("status=%d body=%s", rec.Code, rec.Body.String())
 	}
+	if got := rec.Header().Get("X-Robots-Tag"); got != "noindex, nofollow" {
+		t.Fatalf("X-Robots-Tag = %q, want %q", got, "noindex, nofollow")
+	}
 }
 
 func TestGenerateRejectsInvalidRequests(t *testing.T) {

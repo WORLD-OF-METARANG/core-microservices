@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 
 	"metarang/sitemap-generator-service/internal/models"
 )
@@ -77,16 +78,21 @@ func (r *SitemapRepository) listUsers(ctx context.Context, afterID uint64, limit
 	return out, rows.Err()
 }
 
-// ListVideos returns videos with id > afterID.
+// ListVideos returns videos with id > afterID joined with their category and sub-category slugs.
 func (r *SitemapRepository) ListVideos(ctx context.Context, afterID uint64, limit int) ([]models.VideoRow, error) {
 	if limit <= 0 {
 		limit = DefaultPageSize
 	}
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, slug, updated_at
-		FROM videos
-		WHERE id > ? AND slug IS NOT NULL AND slug != ''
-		ORDER BY id ASC
+		SELECT v.id, v.slug, vc.slug AS category_slug, vsc.slug AS sub_category_slug, v.updated_at
+		FROM videos v
+		INNER JOIN video_sub_categories vsc ON vsc.id = v.video_sub_category_id
+		INNER JOIN video_categories vc ON vc.id = vsc.video_category_id
+		WHERE v.id > ?
+		  AND v.slug IS NOT NULL AND v.slug != ''
+		  AND vsc.slug IS NOT NULL AND vsc.slug != ''
+		  AND vc.slug IS NOT NULL AND vc.slug != ''
+		ORDER BY v.id ASC
 		LIMIT ?
 	`, afterID, limit)
 	if err != nil {
@@ -98,15 +104,23 @@ func (r *SitemapRepository) ListVideos(ctx context.Context, afterID uint64, limi
 	for rows.Next() {
 		var v models.VideoRow
 		var updatedAt sql.NullTime
-		if err := rows.Scan(&v.ID, &v.Slug, &updatedAt); err != nil {
+		if err := rows.Scan(&v.ID, &v.Slug, &v.CategorySlug, &v.SubCategorySlug, &updatedAt); err != nil {
 			return nil, fmt.Errorf("scan video: %w", err)
 		}
+		v.Slug = sanitizeSlug(v.Slug)
+		v.CategorySlug = sanitizeSlug(v.CategorySlug)
+		v.SubCategorySlug = sanitizeSlug(v.SubCategorySlug)
 		if updatedAt.Valid {
 			v.UpdatedAt = updatedAt.Time
 		}
 		out = append(out, v)
 	}
 	return out, rows.Err()
+}
+
+func sanitizeSlug(raw string) string {
+	cleaned := strings.NewReplacer("\r", "", "\n", "").Replace(raw)
+	return strings.TrimSpace(cleaned)
 }
 
 // ListCategories returns categories with id > afterID.

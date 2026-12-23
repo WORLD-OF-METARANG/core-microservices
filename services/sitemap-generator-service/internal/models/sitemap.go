@@ -21,9 +21,11 @@ type UserRow struct {
 
 // VideoRow is the minimal video data needed for education sitemaps.
 type VideoRow struct {
-	ID        uint64
-	Slug      string
-	UpdatedAt time.Time
+	ID              uint64
+	Slug            string
+	CategorySlug    string
+	SubCategorySlug string
+	UpdatedAt       time.Time
 }
 
 // CategoryRow is the minimal category data needed for education sitemaps.

@@ -24,14 +24,21 @@ func (languages fixedTranslations) Active(context.Context) ([]string, error) {
 func TestGenerateAll_WritesExpectedFiles(t *testing.T) {
 	now := time.Date(2024, 6, 1, 12, 0, 0, 0, time.UTC)
 	repo := &testutil.MockSitemapRepository{
-		Users:         []models.UserRow{{ID: 1, Code: "U1", UpdatedAt: now}},
-		Videos:        []models.VideoRow{{ID: 1, Slug: "vid-1", UpdatedAt: now}},
+		Users:         []models.UserRow{{ID: 1, Code: "HM-2000001", UpdatedAt: now}},
+		Videos:        []models.VideoRow{{ID: 1, CategorySlug: "cat-1", SubCategorySlug: "sub-1", Slug: "vid-1\r\n", UpdatedAt: now}},
 		Categories:    []models.CategoryRow{{ID: 1, Slug: "cat-1", Image: "c.jpg", UpdatedAt: now}},
 		SubCategories: []models.SubCategoryRow{{ID: 1, Slug: "sub-1", Image: "s.jpg", CategorySlug: "cat-1", UpdatedAt: now}},
 		Events:        []models.CalendarRow{{ID: 10, UpdatedAt: now}},
 		Versions:      []models.CalendarRow{{ID: 20, VersionTitle: "v1", UpdatedAt: now}},
 	}
-	writer := &testutil.MockWriter{}
+	writer := &testutil.MockWriter{
+		Existing: map[string][]byte{
+			filepath.Join("fa", "user-wallet.xml"):    []byte("<urlset/>"),
+			filepath.Join("fa", "user-wallet2.xml"):   []byte("<urlset/>"),
+			filepath.Join("en", "user-lands.xml"):     []byte("<urlset/>"),
+			filepath.Join("fa", "user-buildings.xml"): []byte("<urlset/>"),
+		},
+	}
 	templatesPath := writeTempTemplates(t)
 
 	svc := service.NewSitemapService(repo, writer, service.Config{
@@ -49,9 +56,6 @@ func TestGenerateAll_WritesExpectedFiles(t *testing.T) {
 	names := writer.Filenames()
 	wantPrefix := []string{
 		"citizen.xml",
-		"user-wallet.xml",
-		"user-lands.xml",
-		"user-buildings.xml",
 		"education-single-video.xml",
 		"education-category.xml",
 		"education-sub-category.xml",
@@ -72,19 +76,47 @@ func TestGenerateAll_WritesExpectedFiles(t *testing.T) {
 				t.Fatalf("missing file %q in %v", want, names)
 			}
 		}
+		for _, purged := range []string{"user-wallet.xml", "user-wallet2.xml", "user-lands.xml", "user-buildings.xml"} {
+			if _, exists := writer.Existing[filepath.Join(language, purged)]; exists {
+				t.Fatalf("expected stale sub-tab sitemap %s/%s to be purged when IndexCitizenSubtabs=false", language, purged)
+			}
+		}
 	}
 
-	assertContains(t, string(writer.Existing[filepath.Join("fa", "citizen.xml")]), "https://metarang.com/fa/citizens/U1")
-	assertContains(t, string(writer.Existing[filepath.Join("en", "citizen.xml")]), "https://metarang.com/en/citizens/U1")
-	assertContains(t, string(writer.Existing[filepath.Join("fa", "user-wallet.xml")]), "https://metarang.com/fa/citizens/U1/wallet")
-	assertContains(t, string(writer.Existing[filepath.Join("en", "user-lands.xml")]), "https://metarang.com/en/citizens/U1/summary")
-	assertContains(t, string(writer.Existing[filepath.Join("fa", "user-buildings.xml")]), "https://metarang.com/fa/citizens/U1/buildings")
-	assertContains(t, string(writer.Existing[filepath.Join("fa", "education-single-video.xml")]), "https://metarang.com/fa/education/watch/vid-1")
+	assertContains(t, string(writer.Existing[filepath.Join("fa", "citizen.xml")]), "https://metarang.com/fa/citizens/hm-2000001")
+	assertContains(t, string(writer.Existing[filepath.Join("en", "citizen.xml")]), "https://metarang.com/en/citizens/hm-2000001")
+	assertContains(t, string(writer.Existing[filepath.Join("fa", "education-single-video.xml")]), "https://metarang.com/fa/education/category/cat-1/sub-1/vid-1")
 	assertContains(t, string(writer.Existing[filepath.Join("fa", "education-category.xml")]), "https://admin.metarang.com/uploads/c.jpg")
 	assertContains(t, string(writer.Existing[filepath.Join("fa", "education-sub-category.xml")]), "https://metarang.com/fa/education/category/cat-1/sub-1")
 	assertContains(t, string(writer.Existing[filepath.Join("fa", "calendar-events.xml")]), "https://metarang.com/fa/calendar/10")
 	assertContains(t, string(writer.Existing[filepath.Join("fa", "calendar-events.xml")]), "<priority>0.6</priority>")
 	assertContains(t, string(writer.Existing[filepath.Join("en", "calendar-versions.xml")]), "https://metarang.com/en/versions/v1")
+}
+
+func TestGenerateAll_IndexCitizenSubtabsEnabled(t *testing.T) {
+	now := time.Date(2024, 6, 1, 12, 0, 0, 0, time.UTC)
+	repo := &testutil.MockSitemapRepository{
+		Users: []models.UserRow{{ID: 1, Code: "HM-2000001", UpdatedAt: now}},
+	}
+	writer := &testutil.MockWriter{}
+	templatesPath := writeTempTemplates(t)
+
+	svc := service.NewSitemapService(repo, writer, service.Config{
+		TemplatesPath:       templatesPath,
+		AdminPanelURL:       "https://admin.metarang.com",
+		Translations:        fixedTranslations{"fa", "en"},
+		CitizenMaxURLs:      5000,
+		PageSize:            100,
+		IndexCitizenSubtabs: true,
+	})
+
+	if err := svc.GenerateAll(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+
+	assertContains(t, string(writer.Existing[filepath.Join("fa", "user-wallet.xml")]), "https://metarang.com/fa/citizens/hm-2000001/wallet")
+	assertContains(t, string(writer.Existing[filepath.Join("en", "user-lands.xml")]), "https://metarang.com/en/citizens/hm-2000001/summary")
+	assertContains(t, string(writer.Existing[filepath.Join("fa", "user-buildings.xml")]), "https://metarang.com/fa/citizens/hm-2000001/buildings")
 }
 
 func TestGenerateAll_SkipsCitizenWhenNoTemplates(t *testing.T) {

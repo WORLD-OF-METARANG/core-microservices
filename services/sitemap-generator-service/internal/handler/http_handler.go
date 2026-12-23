@@ -197,6 +197,7 @@ func (h *HTTPHandler) Logs(w http.ResponseWriter, r *http.Request) {
 
 // Health returns a simple OK response.
 func (h *HTTPHandler) Health(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 }
@@ -222,17 +223,20 @@ func (h *HTTPHandler) Generate(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "generation failed")
 		return
 	}
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "generated"})
 }
 
 func writeJSONError(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": message})
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(payload)

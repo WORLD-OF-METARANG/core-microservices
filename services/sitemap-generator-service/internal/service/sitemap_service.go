@@ -54,9 +54,10 @@ type Config struct {
 	Translations     interface {
 		Active(context.Context) ([]string, error)
 	}
-	CitizenMaxURLs    int
-	PageSize          int
-	GenerationTimeout time.Duration
+	CitizenMaxURLs      int
+	PageSize            int
+	GenerationTimeout   time.Duration
+	IndexCitizenSubtabs bool
 }
 
 // SitemapService generates and exports sitemap XML files.
@@ -159,10 +160,19 @@ func (s *SitemapService) generateTargetLanguage(ctx context.Context, target stri
 	case "citizen.xml":
 		return s.generateCitizens(ctx)
 	case "user-wallet.xml":
+		if !s.cfg.IndexCitizenSubtabs {
+			return s.purgeUserSubtabFiles("user-wallet.xml")
+		}
 		return s.generateUserWallets(ctx)
 	case "user-lands.xml":
+		if !s.cfg.IndexCitizenSubtabs {
+			return s.purgeUserSubtabFiles("user-lands.xml")
+		}
 		return s.generateUserLands(ctx)
 	case "user-buildings.xml":
+		if !s.cfg.IndexCitizenSubtabs {
+			return s.purgeUserSubtabFiles("user-buildings.xml")
+		}
 		return s.generateUserBuildings(ctx)
 	case "education-single-video.xml":
 		return s.generateVideos(ctx)
@@ -179,18 +189,33 @@ func (s *SitemapService) generateTargetLanguage(ctx context.Context, target stri
 	}
 }
 
+func (s *SitemapService) purgeUserSubtabFiles(baseFile string) error {
+	if err := s.removeFile(baseFile); err != nil {
+		return err
+	}
+	return s.cleanupChunkedFiles(baseFile, 0)
+}
+
 func (s *SitemapService) generateLanguage(ctx context.Context) error {
 	if err := s.generateCitizens(ctx); err != nil {
 		return fmt.Errorf("citizens: %w", err)
 	}
-	if err := s.generateUserWallets(ctx); err != nil {
-		return fmt.Errorf("user_wallets: %w", err)
-	}
-	if err := s.generateUserLands(ctx); err != nil {
-		return fmt.Errorf("user_lands: %w", err)
-	}
-	if err := s.generateUserBuildings(ctx); err != nil {
-		return fmt.Errorf("user_buildings: %w", err)
+	if s.cfg.IndexCitizenSubtabs {
+		if err := s.generateUserWallets(ctx); err != nil {
+			return fmt.Errorf("user_wallets: %w", err)
+		}
+		if err := s.generateUserLands(ctx); err != nil {
+			return fmt.Errorf("user_lands: %w", err)
+		}
+		if err := s.generateUserBuildings(ctx); err != nil {
+			return fmt.Errorf("user_buildings: %w", err)
+		}
+	} else {
+		for _, subtab := range []string{"user-wallet.xml", "user-lands.xml", "user-buildings.xml"} {
+			if err := s.purgeUserSubtabFiles(subtab); err != nil {
+				return fmt.Errorf("purge %s: %w", subtab, err)
+			}
+		}
 	}
 	if err := s.generateVideos(ctx); err != nil {
 		return fmt.Errorf("videos: %w", err)
@@ -248,11 +273,16 @@ func (s *SitemapService) generateCitizens(ctx context.Context) error {
 			break
 		}
 		for _, u := range users {
+			code := strings.ToLower(strings.TrimSpace(u.Code))
+			if code == "" {
+				afterID = u.ID
+				continue
+			}
 			languageTemplates := templates.Citizens[s.language]
 			if len(languageTemplates) == 0 {
 				languageTemplates = []string{sitemap.SiteBaseURL + "/" + s.language + "/citizens/[code]"}
 			}
-			for _, loc := range sitemap.ExpandCitizenURLs(map[string][]string{s.language: languageTemplates}, u.Code) {
+			for _, loc := range sitemap.ExpandCitizenURLs(map[string][]string{s.language: languageTemplates}, code) {
 				entries = append(entries, models.URLEntry{
 					Loc:        loc,
 					LastMod:    u.UpdatedAt,
@@ -421,7 +451,7 @@ func (s *SitemapService) generateVideos(ctx context.Context) error {
 		var entries []models.URLEntry
 		var lastID uint64
 		for _, v := range videos {
-			for _, loc := range sitemap.VideoURLs(s.language, v.Slug) {
+			for _, loc := range sitemap.VideoURLs(s.language, v.CategorySlug, v.SubCategorySlug, v.Slug) {
 				entries = append(entries, models.URLEntry{
 					Loc: loc, LastMod: v.UpdatedAt, ChangeFreq: "monthly", Priority: "0.8",
 				})

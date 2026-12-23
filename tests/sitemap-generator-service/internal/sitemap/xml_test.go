@@ -11,7 +11,7 @@ import (
 
 func TestRenderURLSet_FullFields(t *testing.T) {
 	entries := []models.URLEntry{{
-		Loc:        "https://metarang.com/fa/education/watch/abc",
+		Loc:        "https://metarang.com/fa/education/category/cat/sub/abc",
 		LastMod:    time.Date(2024, 6, 15, 10, 30, 0, 0, time.UTC),
 		ChangeFreq: "monthly",
 		Priority:   "0.8",
@@ -24,7 +24,7 @@ func TestRenderURLSet_FullFields(t *testing.T) {
 	body := string(xml)
 	for _, want := range []string{
 		`xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"`,
-		"<loc>https://metarang.com/fa/education/watch/abc</loc>",
+		"<loc>https://metarang.com/fa/education/category/cat/sub/abc</loc>",
 		"<lastmod>2024-06-15</lastmod>",
 		"<changefreq>monthly</changefreq>",
 		"<priority>0.8</priority>",
