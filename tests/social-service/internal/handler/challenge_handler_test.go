@@ -13,7 +13,7 @@ import (
 	"metarang/social-service/internal/handler"
 	"metarang/social-service/internal/models"
 	"metarang/social-service/internal/service"
-	"metarang/social-service/internal/testutil"
+	integrationtestutil "metarang/social-service/tests/internal/testutil"
 )
 
 type stubChallengeSvc struct {
@@ -52,7 +52,7 @@ func (s *stubChallengeSvc) GetAdvertisement(ctx context.Context) ([]models.Adver
 }
 
 func TestChallengeHandler_GetTimings_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			getTimings: func(ctx context.Context, uid uint64) (*models.TimingsData, error) {
 				return &models.TimingsData{
@@ -71,7 +71,7 @@ func TestChallengeHandler_GetTimings_OK(t *testing.T) {
 }
 
 func TestChallengeHandler_GetTimings_MissingUserID(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{})
 	})
 	defer cleanup()
@@ -84,7 +84,7 @@ func TestChallengeHandler_GetTimings_MissingUserID(t *testing.T) {
 }
 
 func TestChallengeHandler_GetQuestion_NotFound(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			getQuestion: func(ctx context.Context, uid uint64) (*models.QuestionResource, error) {
 				return nil, service.ErrNoUnansweredQuestions
@@ -101,7 +101,7 @@ func TestChallengeHandler_GetQuestion_NotFound(t *testing.T) {
 }
 
 func TestChallengeHandler_GetQuestion_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			getQuestion: func(ctx context.Context, uid uint64) (*models.QuestionResource, error) {
 				return &models.QuestionResource{
@@ -124,7 +124,7 @@ func TestChallengeHandler_GetQuestion_OK(t *testing.T) {
 }
 
 func TestChallengeHandler_GetQuestion_MissingUserID(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{})
 	})
 	defer cleanup()
@@ -137,7 +137,7 @@ func TestChallengeHandler_GetQuestion_MissingUserID(t *testing.T) {
 }
 
 func TestChallengeHandler_SubmitAnswer_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			submitAnswer: func(ctx context.Context, userID, questionID, answerID uint64) (*models.QuestionResource, error) {
 				return &models.QuestionResource{
@@ -171,7 +171,7 @@ func TestChallengeHandler_SubmitAnswer_ErrorMapping(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+			conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 				handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 					submitAnswer: func(ctx context.Context, userID, questionID, answerID uint64) (*models.QuestionResource, error) {
 						return nil, tc.err
@@ -192,7 +192,7 @@ func TestChallengeHandler_SubmitAnswer_ErrorMapping(t *testing.T) {
 }
 
 func TestChallengeHandler_SubmitAnswer_Validation(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{})
 	})
 	defer cleanup()
@@ -205,7 +205,7 @@ func TestChallengeHandler_SubmitAnswer_Validation(t *testing.T) {
 }
 
 func TestChallengeHandler_SubmitAnswer_AlreadyAnswered(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			submitAnswer: func(ctx context.Context, userID, questionID, answerID uint64) (*models.QuestionResource, error) {
 				return nil, service.ErrAlreadyAnswered
@@ -224,7 +224,7 @@ func TestChallengeHandler_SubmitAnswer_AlreadyAnswered(t *testing.T) {
 }
 
 func TestChallengeHandler_GetAdvertisement_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			getAdvertisement: func(ctx context.Context) ([]models.Advertisement, error) {
 				return []models.Advertisement{{

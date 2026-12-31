@@ -28,6 +28,8 @@ spec:
         - name: dockerhub-credentials
       containers:
       - name: social-service
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/abbasajorloo/social-service:latest
         imagePullPolicy: Always
         ports:

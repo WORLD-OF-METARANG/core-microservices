@@ -13,7 +13,7 @@ import (
 	"metarang/social-service/internal/handler"
 	"metarang/social-service/internal/models"
 	"metarang/social-service/internal/service"
-	"metarang/social-service/internal/testutil"
+	integrationtestutil "metarang/social-service/tests/internal/testutil"
 )
 
 type stubFollowSvc struct {
@@ -60,7 +60,7 @@ func (s *stubFollowSvc) Remove(ctx context.Context, userID, targetUserID uint64)
 }
 
 func TestFollowHandler_GetFollowing_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			getFollowing: func(ctx context.Context, uid uint64) ([]*models.FollowResource, error) {
 				return []*models.FollowResource{{ID: 2, Name: "B", Code: "c", ProfilePhoto: "http://p2"}}, nil
@@ -79,7 +79,7 @@ func TestFollowHandler_GetFollowing_OK(t *testing.T) {
 }
 
 func TestFollowHandler_GetFollowers_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			getFollowers: func(ctx context.Context, uid uint64) ([]*models.FollowResource, error) {
 				return []*models.FollowResource{{ID: 1, Name: "A", ProfilePhoto: "http://p1"}}, nil
@@ -98,7 +98,7 @@ func TestFollowHandler_GetFollowers_OK(t *testing.T) {
 }
 
 func TestFollowHandler_Follow_AlreadyFollowing_PermissionDenied(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			follow: func(ctx context.Context, userID, targetUserID uint64) error {
 				return service.ErrAlreadyFollowing
@@ -115,7 +115,7 @@ func TestFollowHandler_Follow_AlreadyFollowing_PermissionDenied(t *testing.T) {
 }
 
 func TestFollowHandler_Follow_Self_PermissionDenied(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			follow: func(ctx context.Context, userID, targetUserID uint64) error {
 				return service.ErrCannotFollowSelf
@@ -132,7 +132,7 @@ func TestFollowHandler_Follow_Self_PermissionDenied(t *testing.T) {
 }
 
 func TestFollowHandler_Follow_ProfileLimitation(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			follow: func(ctx context.Context, userID, targetUserID uint64) error {
 				return service.ErrProfileLimitation
@@ -149,7 +149,7 @@ func TestFollowHandler_Follow_ProfileLimitation(t *testing.T) {
 }
 
 func TestFollowHandler_Unfollow_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{})
 	})
 	defer cleanup()
@@ -161,7 +161,7 @@ func TestFollowHandler_Unfollow_OK(t *testing.T) {
 }
 
 func TestFollowHandler_Remove_OK(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{})
 	})
 	defer cleanup()
@@ -173,7 +173,7 @@ func TestFollowHandler_Remove_OK(t *testing.T) {
 }
 
 func TestFollowHandler_Follow_UserNotFound(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			follow: func(ctx context.Context, userID, targetUserID uint64) error {
 				return service.ErrUserNotFound
@@ -190,7 +190,7 @@ func TestFollowHandler_Follow_UserNotFound(t *testing.T) {
 }
 
 func TestFollowHandler_Follow_InternalError(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			follow: func(ctx context.Context, userID, targetUserID uint64) error {
 				return errors.New("db")
@@ -207,7 +207,7 @@ func TestFollowHandler_Follow_InternalError(t *testing.T) {
 }
 
 func TestFollowHandler_GetFollowers_Error(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{
 			getFollowers: func(ctx context.Context, uid uint64) ([]*models.FollowResource, error) {
 				return nil, errors.New("db")
@@ -224,7 +224,7 @@ func TestFollowHandler_GetFollowers_Error(t *testing.T) {
 }
 
 func TestFollowHandler_Unfollow_ZeroIDs(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterFollowHandler(gs, &stubFollowSvc{})
 	})
 	defer cleanup()

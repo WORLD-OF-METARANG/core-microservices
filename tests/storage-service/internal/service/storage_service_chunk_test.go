@@ -1,6 +1,8 @@
 package service_test
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -71,6 +73,10 @@ func TestHandleChunkUpload_MultiChunk(t *testing.T) {
 	finished, progress, dir, name, _, err := svc.HandleChunkUpload("mc", "f.txt", "text/plain", []byte("part2"), 1, 2, 10, "docs")
 	if err != nil || !finished || progress != 100.0 {
 		t.Fatalf("chunk 1: err=%v finished=%v progress=%v", err, finished, progress)
+	}
+	digest := sha256.Sum256([]byte("part1part2"))
+	if want := fmt.Sprintf("%x.txt", digest[:16]); name != want {
+		t.Fatalf("filename = %q, want %q", name, want)
 	}
 	if _, err := os.Stat(filepath.Join(uploadBase, "docs", name)); err != nil {
 		t.Fatalf("missing assembled file under docs/: dir=%q name=%q err=%v", dir, name, err)

@@ -12,11 +12,11 @@ import (
 	pb "metarang/shared/pb/social"
 	"metarang/social-service/internal/handler"
 	"metarang/social-service/internal/models"
-	"metarang/social-service/internal/testutil"
+	integrationtestutil "metarang/social-service/tests/internal/testutil"
 )
 
 func TestChallengeHandler_GetTimings_InternalError(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			getTimings: func(context.Context, uint64) (*models.TimingsData, error) {
 				return nil, errors.New("db")
@@ -33,7 +33,7 @@ func TestChallengeHandler_GetTimings_InternalError(t *testing.T) {
 }
 
 func TestChallengeHandler_GetQuestion_InternalError(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			getQuestion: func(context.Context, uint64) (*models.QuestionResource, error) {
 				return nil, errors.New("db")
@@ -50,7 +50,7 @@ func TestChallengeHandler_GetQuestion_InternalError(t *testing.T) {
 }
 
 func TestChallengeHandler_GetAdvertisement_InternalError(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{
 			getAdvertisement: func(context.Context) ([]models.Advertisement, error) {
 				return nil, errors.New("ads failed")
@@ -67,7 +67,7 @@ func TestChallengeHandler_GetAdvertisement_InternalError(t *testing.T) {
 }
 
 func TestChallengeHandler_SubmitAnswer_MissingUserID(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{})
 	})
 	defer cleanup()
@@ -82,7 +82,7 @@ func TestChallengeHandler_SubmitAnswer_MissingUserID(t *testing.T) {
 }
 
 func TestChallengeHandler_SubmitAnswer_MissingAnswerID(t *testing.T) {
-	conn, cleanup := testutil.DialBufConn(func(gs *grpc.Server) {
+	conn, cleanup := integrationtestutil.DialBufConn(func(gs *grpc.Server) {
 		handler.RegisterChallengeHandler(gs, &stubChallengeSvc{})
 	})
 	defer cleanup()

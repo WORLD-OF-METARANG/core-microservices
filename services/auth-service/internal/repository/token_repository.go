@@ -2,11 +2,12 @@ package repository
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
 	"fmt"
-	"math/rand"
+	"math/big"
 	"strings"
 	"time"
 
@@ -37,7 +38,10 @@ func NewTokenRepository(db *sql.DB) TokenRepository {
 
 func (r *tokenRepository) Create(ctx context.Context, userID uint64, name string, expiresAt time.Time, walletLogin bool) (string, error) {
 	// Generate a random token (Sanctum-like format)
-	plainToken := generatePlainToken()
+	plainToken, err := generatePlainToken()
+	if err != nil {
+		return "", fmt.Errorf("generate token: %w", err)
+	}
 	tokenHash := hashToken(plainToken)
 
 	query := `
@@ -170,16 +174,20 @@ func (r *tokenRepository) updateLastUsedAt(tokenID uint64) {
 }
 
 // generatePlainToken generates a random 40-character token
-func generatePlainToken() string {
+func generatePlainToken() (string, error) {
 	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	const length = 40
 
-	seededRand := rand.New(rand.NewSource(time.Now().UnixNano()))
+	limit := big.NewInt(int64(len(charset)))
 	b := make([]byte, length)
 	for i := range b {
-		b[i] = charset[seededRand.Intn(len(charset))]
+		index, err := rand.Int(rand.Reader, limit)
+		if err != nil {
+			return "", err
+		}
+		b[i] = charset[index.Int64()]
 	}
-	return string(b)
+	return string(b), nil
 }
 
 // hashToken creates SHA-256 hash of the token (Sanctum format)

@@ -232,7 +232,7 @@ func (c *smtpEmailChannel) sendOnce(ctx context.Context, addr string, auth smtp.
 	defer func() { _ = client.Close() }()
 
 	if ok, _ := client.Extension("STARTTLS"); ok {
-		if err := client.StartTLS(&tls.Config{ServerName: c.cfg.Host}); err != nil {
+		if err := client.StartTLS(&tls.Config{ServerName: c.cfg.Host, MinVersion: tls.VersionTLS12}); err != nil {
 			return preferContextErr(ctx, err)
 		}
 	}

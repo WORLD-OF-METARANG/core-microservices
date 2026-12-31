@@ -1,7 +1,7 @@
 # syntax=docker.arvancloud.ir/docker/dockerfile:1
 
 # Multi-stage build for WebSocket Gateway (Go)
-FROM docker.arvancloud.ir/golang:1.26.10-alpine AS builder
+FROM docker.arvancloud.ir/golang:1.26.12-alpine AS builder
 
 ENV CGO_ENABLED=0
 # Module zips from proxy.golang.org redirect to storage.googleapis.com, which returns 403

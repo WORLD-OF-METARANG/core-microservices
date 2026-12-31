@@ -211,7 +211,7 @@ paths:
         get:
             operationId: get_auth_redirect
             parameters:
-                - description: Optional return destination. If supplied, it must match FRONT_END_URL exactly.
+                - description: Optional return destination. If supplied, it must exactly match an entry in the comma-separated FRONT_END_URL.
                   in: query
                   name: back_url
                   required: false
@@ -224,7 +224,7 @@ paths:
                   schema:
                     example: "1"
                     type: string
-                - description: Optional return destination. If supplied, it must match FRONT_END_URL exactly.
+                - description: Optional return destination. If supplied, it must exactly match an entry in the comma-separated FRONT_END_URL.
                   in: query
                   name: redirect_to
                   required: false

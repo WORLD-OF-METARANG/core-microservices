@@ -1,7 +1,7 @@
 # syntax=docker.arvancloud.ir/docker/dockerfile:1
 
 # One-shot Laravel-style SQL migrator (shared/cmd/migrate).
-FROM docker.arvancloud.ir/golang:1.26.10-alpine AS builder
+FROM docker.arvancloud.ir/golang:1.26.12-alpine AS builder
 
 ENV CGO_ENABLED=0
 ENV GOPROXY=https://mirror.kargadan.ir/nexus/repository/go-group/,https://goproxy.cn,direct
@@ -40,5 +40,6 @@ RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 WORKDIR /migrations
 
+USER 65534:65534
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["up"]

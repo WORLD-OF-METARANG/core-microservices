@@ -107,7 +107,8 @@ func (h *HTTPHandler) handleChunkTest(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *HTTPHandler) handleChunkPost(w http.ResponseWriter, r *http.Request) {
-	// Parse multipart form with max memory of 10MB for metadata
+	// Enforce the documented request limit before parsing and spooling uploads.
+	r.Body = http.MaxBytesReader(w, r.Body, 100<<20)
 	if err := r.ParseMultipartForm(10 << 20); err != nil {
 		h.sendError(w, http.StatusBadRequest, fmt.Sprintf("Failed to parse form: %v", err))
 		return

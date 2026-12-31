@@ -27,6 +27,8 @@ spec:
         - name: dockerhub-credentials
       containers:
       - name: levels-service
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/abbasajorloo/levels-service:latest
         imagePullPolicy: Always
         ports:

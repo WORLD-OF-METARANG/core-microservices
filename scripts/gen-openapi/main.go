@@ -52,7 +52,10 @@ type openAPISpec struct {
 func main() {
 	root := findRepoRoot()
 	routesPath := filepath.Join(root, "openapi", "routes.yaml")
-	outPath := filepath.Join(root, "openapi", "openapi.yaml")
+	outPath := os.Getenv("OPENAPI_OUTPUT_PATH")
+	if outPath == "" {
+		outPath = filepath.Join(root, "openapi", "openapi.yaml")
+	}
 	handlerDir := filepath.Join(root, "services", "support-service", "internal", "handler")
 
 	data, err := os.ReadFile(routesPath)

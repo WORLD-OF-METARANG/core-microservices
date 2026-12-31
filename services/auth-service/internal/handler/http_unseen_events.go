@@ -157,11 +157,8 @@ func (h *HTTPAuthHandler) GetUnseenEvent(w http.ResponseWriter, r *http.Request)
 		h.writeUnseenEventError(w, err)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	if _, err := w.Write(body); err != nil {
-		log.Printf("write unseen event response: %v", err)
-	}
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	writeJSON(w, http.StatusOK, json.RawMessage(body), true)
 }
 
 func (h *HTTPAuthHandler) writeUnseenEventError(w http.ResponseWriter, err error) {

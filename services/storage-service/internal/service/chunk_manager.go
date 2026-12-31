@@ -2,7 +2,7 @@
 package service
 
 import (
-	"crypto/md5"
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -218,25 +218,10 @@ func (cm *ChunkManager) CleanupSession(uploadID string) error {
 	return nil
 }
 
-// createUniqueFilename creates a unique filename with MD5 hash based on file content
-// Format: {hash}.{ext} (e.g., "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6.jpg")
+// createUniqueFilename hashes new uploads while preserving the 32-hex-character filename format.
 func (cm *ChunkManager) createUniqueFilename(originalFilename string, fileData []byte) string {
-	ext := filepath.Ext(originalFilename)
-
-	// Create MD5 hash of file content for unique identification
-	hash := md5.New()
-	hash.Write(fileData)
-	hashSum := hash.Sum(nil)
-
-	// Use first 16 characters of hash (32 hex characters = 16 bytes)
-	hashStr := fmt.Sprintf("%x", hashSum)
-
-	// If no extension, use empty string
-	if ext == "" {
-		return hashStr
-	}
-
-	return fmt.Sprintf("%s%s", hashStr, ext)
+	digest := sha256.Sum256(fileData)
+	return fmt.Sprintf("%x%s", digest[:16], filepath.Ext(originalFilename))
 }
 
 // cleanupExpiredSessions removes sessions older than 24 hours

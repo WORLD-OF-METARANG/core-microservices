@@ -57,6 +57,8 @@ spec:
     spec:
       containers:
       - name: mysql
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/mysql:8.0
         ports:
         - containerPort: 3306

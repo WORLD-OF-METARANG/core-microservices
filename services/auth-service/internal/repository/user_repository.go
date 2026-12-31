@@ -469,13 +469,13 @@ func (r *userRepository) LinkWalletAddress(ctx context.Context, userID uint64, a
 }
 
 // ListUsers returns paginated list of users with search and ordering
-// Filters out admin user (code = 'hm-2000000')
+// Filters out the administrator's Citizen-ID regardless of case.
 func (r *userRepository) ListUsers(ctx context.Context, search string, orderBy string, page int32, limit int32) ([]*UserWithRelations, int32, error) {
 	offset := (page - 1) * limit
 
 	// Build WHERE clause
-	whereClause := "WHERE u.code != 'hm-2000000'"
-	args := []interface{}{}
+	whereClause := "WHERE LOWER(u.code) != ?"
+	args := []interface{}{"hm-2000000"}
 
 	if search != "" {
 		whereClause += " AND u.name LIKE ?"

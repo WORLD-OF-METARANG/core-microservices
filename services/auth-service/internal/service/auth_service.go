@@ -207,6 +207,14 @@ func (s *authService) Redirect(ctx context.Context, redirectTo, backURL string) 
 	if _, err := OAuthFrontendURL(s.frontEndURL, redirectTo, backURL); err != nil {
 		return "", "", err
 	}
+	provider, err := parseOAuthRedirectURL(s.oauthServerURL)
+	if err != nil || provider.ForceQuery || provider.RawQuery != "" {
+		return "", "", fmt.Errorf("invalid OAuth provider URL")
+	}
+	authorizeURL, err := parseOAuthRedirectURL(s.oauthServerURL + "/oauth/authorize")
+	if err != nil {
+		return "", "", fmt.Errorf("invalid OAuth authorization URL")
+	}
 	// Generate cryptographically random state (40 characters)
 	state, err := generateState()
 	if err != nil {
@@ -246,8 +254,8 @@ func (s *authService) Redirect(ctx context.Context, redirectTo, backURL string) 
 	params.Set("scope", "")
 	params.Set("state", state)
 
-	authURL := fmt.Sprintf("%s/oauth/authorize?%s", s.oauthServerURL, params.Encode())
-	return authURL, state, nil
+	authorizeURL.RawQuery = params.Encode()
+	return authorizeURL.String(), state, nil
 }
 
 func (s *authService) Callback(ctx context.Context, state, code, ip string, walletLogin bool) (*CallbackResult, error) {

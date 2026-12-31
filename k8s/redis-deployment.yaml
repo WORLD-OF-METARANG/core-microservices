@@ -29,6 +29,8 @@ spec:
     spec:
       containers:
       - name: redis
+        securityContext:
+          allowPrivilegeEscalation: false
         image: docker.arvancloud.ir/redis:7-alpine
         ports:
         - containerPort: 6379

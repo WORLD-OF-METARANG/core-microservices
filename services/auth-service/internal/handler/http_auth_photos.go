@@ -49,7 +49,8 @@ func (h *HTTPAuthHandler) UploadProfilePhoto(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	// Parse multipart form (max 10MB)
+	// Allow multipart metadata in addition to the file-size limit.
+	r.Body = http.MaxBytesReader(w, r.Body, maxProfilePhotoSize+(1<<20))
 	if err := r.ParseMultipartForm(10 << 20); err != nil {
 		writeError(w, http.StatusBadRequest, "failed to parse multipart form")
 		return
