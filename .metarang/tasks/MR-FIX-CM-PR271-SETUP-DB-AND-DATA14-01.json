@@ -1,0 +1,12 @@
+{
+  "task_uid": "MR-FIX-CM-PR271-SETUP-DB-AND-DATA14-01",
+  "hub_issue_number": 324,
+  "hub_issue_url": "https://github.com/WORLD-OF-METARANG/task-hub/issues/324",
+  "repo": "core-microservices",
+  "branch": "task/MR-FIX-CM-PR271-SETUP-DB-AND-DATA14-01",
+  "target_directory": "internal/mr-fix-cm-pr271-setup-db-and-data14-01",
+  "readme_path": "internal/mr-fix-cm-pr271-setup-db-and-data14-01/README.md",
+  "readme_existed_before": false,
+  "readme_sha256": "2849997f8d0f374c9b6ed64e11598ff7b2044af48e43d0596dc130fd54cf7432",
+  "provisioned_at": "2026-12-31T11:05:34Z"
+}
